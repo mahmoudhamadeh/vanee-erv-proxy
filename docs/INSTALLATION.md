@@ -1,0 +1,91 @@
+# Installation
+
+Plan about two hours. The ERV keeps working on its own wall screen through every step except the few
+minutes the wiring is open.
+
+## 1. Before you start
+
+- Photograph and label the existing ERV ↔ VTTOUCHW wiring (12 V, GND, A/D+, B/D-).
+- Confirm your screen is a VTTOUCHW and your ERV has the matching 4-wire terminal.
+- Have the parts from [Hardware](HARDWARE.md).
+
+## 2. Bench build and first flash
+
+1. Assemble AtomS3 Lite + Tail485 and connect the Unit RS485 to the Atom's back header (5V, GND, G5, G6).
+2. Wire the D-229 inputs IN1-IN4 together to GPIO7.
+3. In your ESPHome config folder:
+
+   ```text
+   esphome/
+   ├── broan-erv-proxy.yaml        (from esphome/ in this repo)
+   ├── secrets.yaml                (from esphome/secrets.example.yaml)
+   └── my_components/
+       └── broan_erv_proxy/        (from components/ in this repo)
+   ```
+
+   Or keep the YAML's `external_components` pointing at this repository (see the README).
+4. Fill `secrets.yaml`. Add an API encryption key and an OTA password (see below).
+5. Flash over USB the first time: `esphome run broan-erv-proxy.yaml`.
+
+### Securing the node (recommended)
+
+The production YAML currently has no API encryption and no OTA password. Add them before deploying:
+
+```yaml
+api:
+  reboot_timeout: 0s
+  encryption:
+    key: !secret erv_api_key
+
+ota:
+  - platform: esphome
+    password: !secret erv_ota_password
+    # keep the existing on_begin / on_error / on_abort handlers
+```
+
+Generate the key with the ESPHome dashboard or `openssl rand -base64 32`. ESPHome 2026.9 and later
+encrypt OTA; follow the release notes if you migrate a node that already has a plaintext OTA password.
+
+## 3. Install at the ERV
+
+With the ERV powered off:
+
+1. Run 12 V and GND from the ERV terminal through the Wago blocks to the Tail485, the D-229 and the screen.
+2. ERV A and B → COM of relays 3 and 4. Screen A and B → COM of relays 1 and 2.
+3. NC of relay 1 ↔ NC of relay 3, NC of relay 2 ↔ NC of relay 4 (the direct link).
+4. NO of relays 3/4 → Tail485 A/B (Bus A). NO of relays 1/2 → Unit RS485 A/B (Bus B).
+5. Power the ERV with the ESP unplugged first: the screen must work normally through the NC contacts.
+   If it does not, fix the NC wiring before going further.
+
+## 4. Commissioning
+
+Power the ESP and open the logs (`esphome logs broan-erv-proxy.yaml`). Expected within ~10 s:
+
+| Log line | Meaning |
+| --- | --- |
+| `[Link] UP: re-reading the ERV before serving the screen` | Relays switched on at +5 s |
+| `[Bus A] Initial register sweep from real ERV complete! Enabling Bus B.` | Bus A works |
+| `[Bus B] Cache ready … ms after link up` | Screen is about to be served |
+| `>>> [Bus B] VTTOUCHW (0x12) accepted first token offer!` | Screen works through the proxy |
+| `BOOT | … 0 static values differed` | Seeds match your unit |
+| `PROXY | BusA(ERV) … Err:0 | BusB(Wall) … Err:0 Miss:0` | Healthy, every 15 s |
+
+If either bus shows only `Err` counts, swap A and B on that bus. If the boot report lists differing
+registers, your unit differs from the test unit: keep "Just a sensor in HA" until you have checked them.
+
+## 5. Home Assistant
+
+1. Adopt the device in Settings → Devices & services → ESPHome (enter the encryption key).
+2. Leave "Allow the device to perform Home Assistant actions" off; it is not needed.
+3. Optional: install `home-assistant/packages/erv_google_home.yaml` (see
+   [Home Assistant](HOME_ASSISTANT.md)), restart, then map `fan.erv` in Matter Hub.
+4. Optional, Nest: wire the Omron G7L, set the Nest's AQ+ ventilation with "requires the fan" off, check
+   that **Nest Wants Ventilation** follows the Nest, then select **Nest in charge**.
+
+## 6. Acceptance checks
+
+- Change modes on the screen: HA follows within ~1 s.
+- Change modes in HA: the screen follows; no "Error 1" or E50.
+- Turn **Proxy Bypass** on and off: the screen keeps working, ERV Status shows "Bypassed (screen only)",
+  then "Normal".
+- Unplug the ESP: the screen keeps working (NC contacts).

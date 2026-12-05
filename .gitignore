@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.esphome/
+secrets.yaml
+.DS_Store
+Broan485/

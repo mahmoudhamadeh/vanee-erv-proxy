@@ -1,0 +1,205 @@
+{
+ "0020": {
+  "hex": "01",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "Fan mode",
+  "decoded": "byte 1"
+ },
+ "0022": {
+  "hex": "40380000",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 14400"
+ },
+ "0030": {
+  "hex": "00",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0120": {
+  "hex": "09",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 9"
+ },
+ "0220": {
+  "hex": "01",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "Base mode",
+  "decoded": "byte 1"
+ },
+ "0222": {
+  "hex": "b0040000",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "INT mode on-time (s)",
+  "decoded": "int 1200"
+ },
+ "0230": {
+  "hex": "01",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0421": {
+  "hex": "00",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0521": {
+  "hex": "00",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0621": {
+  "hex": "00",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0622": {
+  "hex": "00002f43",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "MED target CFM in",
+  "decoded": "int 1127153664 / float 175"
+ },
+ "0721": {
+  "hex": "01",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0750": {
+  "hex": "ffffffff",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "int -1"
+ },
+ "0821": {
+  "hex": "01",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0822": {
+  "hex": "00002f43",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "MED target CFM out",
+  "decoded": "int 1127153664 / float 175"
+ },
+ "0921": {
+  "hex": "01",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0A21": {
+  "hex": "01",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0A22": {
+  "hex": "00002042",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "Target humidity (b)",
+  "decoded": "int 1109393408 / float 40"
+ },
+ "0A50": {
+  "hex": "00000042",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "MIN target CFM in",
+  "decoded": "int 1107296256 / float 32"
+ },
+ "0B21": {
+  "hex": "01",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0B50": {
+  "hex": "00000042",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "MIN target CFM out",
+  "decoded": "int 1107296256 / float 32"
+ },
+ "0C21": {
+  "hex": "01",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0E21": {
+  "hex": "01",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0E22": {
+  "hex": "02",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 2"
+ },
+ "0E50": {
+  "hex": "00002f43",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "MAX target CFM in",
+  "decoded": "int 1127153664 / float 175"
+ },
+ "0F22": {
+  "hex": "00",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "Humidity control on/off",
+  "decoded": "byte 0"
+ },
+ "0F50": {
+  "hex": "00002f43",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "MAX target CFM out",
+  "decoded": "int 1127153664 / float 175"
+ },
+ "1400": {
+  "hex": "36000000",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "Uptime (s)",
+  "decoded": "int 54"
+ },
+ "1700": {
+  "hex": "ffffffff",
+  "source": "whiskthecat/Broan485 captures (BLP150E75NS + VTSPEEDW)",
+  "t": null,
+  "name": "Fault code (-1 = OK)",
+  "decoded": "int -1"
+ }
+}
