@@ -59,8 +59,10 @@ Other models are untested; see [Compatibility](#compatibility).
 | --- | --- |
 | [`components/broan_erv_proxy/`](components/broan_erv_proxy) | The ESPHome external component (C++ engine + Python schema) |
 | [`esphome/broan-erv-proxy.yaml`](esphome/broan-erv-proxy.yaml) | The production device configuration (entities, scripts, watchdog, Nest logic) |
+| [`esphome/broan-erv-proxy-c6.yaml`](esphome/broan-erv-proxy-c6.yaml) | Device configuration for the custom ESP32-C6 PCB |
 | [`esphome/secrets.example.yaml`](esphome/secrets.example.yaml) | Template for the secrets the YAML expects |
 | [`home-assistant/packages/erv_google_home.yaml`](home-assistant/packages/erv_google_home.yaml) | HA package: unified `fan.erv` entity for Google Home / Matter |
+| [`hardware/c6-pcb-rev2/`](hardware/c6-pcb-rev2) | Custom PCB: KiCad project, Gerbers, BOM, schematic, assembly guide |
 | [`tools/`](tools) | Python protocol library, bus sniffer, PC ERV emulator / proxy, and tests |
 | [`docs/`](docs) | Full documentation (below) |
 
@@ -70,6 +72,7 @@ Other models are untested; see [Compatibility](#compatibility).
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | How the proxy works end to end, state machines, cache lifecycle, link up/down |
 | [Hardware](docs/HARDWARE.md) | Bill of materials, pinout, wiring, relay fail-safe, Nest input, power |
+| [Custom PCB (ESP32-C6)](docs/HARDWARE_PCB_C6.md) | Alternative single-board build for permanent installs, with design review |
 | [Protocol](docs/PROTOCOL.md) | Broan RS-485 frame format, token passing, register map, mode bytes, write sequences |
 | [Firmware](docs/FIRMWARE.md) | Component internals: poll priority, WriteGroup, WriteGuard, seeds, watchdog, Nest controller |
 | [Home Assistant](docs/HOME_ASSISTANT.md) | Entities, ERV Status logic, `fan.erv` package, Google Home bridge options |

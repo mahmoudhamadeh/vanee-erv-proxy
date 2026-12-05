@@ -1,0 +1,124 @@
+"""After routing: GND pours, silkscreen labels, tidy reference text, DRC."""
+import sys; sys.path.insert(0,'.')
+import pcbnew
+from pcb import W, H, P, OX, OY
+mm = pcbnew.FromMM
+
+def add_zone(b, layer, net):
+    z = pcbnew.ZONE(b)
+    z.SetLayer(layer); z.SetNet(net)
+    z.SetLocalClearance(mm(0.3)); z.SetMinThickness(mm(0.25))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    z.SetThermalReliefGap(mm(0.4)); z.SetThermalReliefSpokeWidth(mm(0.5))
+    z.SetIsFilled(False)
+    o = z.Outline(); o.NewOutline()
+    m = 0.5
+    for x, y in ((m, m), (W - m, m), (W - m, H - m), (m, H - m)):
+        o.Append(mm(OX + x), mm(OY + y))
+    b.Add(z)
+    return z
+
+def text(b, s, x, y, size=1.0, layer=pcbnew.F_SilkS, rot=0, bold=False):
+    t = pcbnew.PCB_TEXT(b); t.SetText(s); t.SetPosition(P(x, y)); t.SetLayer(layer)
+    t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))); t.SetTextThickness(mm(max(0.15, size * (0.2 if bold else 0.15))))
+    t.SetTextAngleDegrees(rot)
+    if layer == pcbnew.B_SilkS: t.SetMirrored(True)
+    b.Add(t); return t
+
+def bbox_mm(bb): return (pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()))
+def overlap(a, c, m=0.15): return not (a[2] + m <= c[0] or c[2] + m <= a[0] or a[3] + m <= c[1] or c[3] + m <= a[1])
+
+def place_refs(b, extra_blocks):
+    pads = [bbox_mm(p.GetBoundingBox()) for fp in b.GetFootprints() for p in fp.Pads()]
+    holes = [bbox_mm(fp.GetBoundingBox(False, False)) for fp in b.GetFootprints() if fp.GetReference().startswith('H')]
+    taken = list(extra_blocks)
+    edge = (OX + 0.3, OY + 0.3, OX + W - 0.3, OY + H - 0.3)
+    for fp in sorted(b.GetFootprints(), key=lambda f: f.GetReference()):
+        ref = fp.Reference()
+        if fp.GetReference().startswith('H'):
+            ref.SetVisible(False); continue
+        sz = 0.8
+        ref.SetTextSize(pcbnew.VECTOR2I(mm(sz), mm(sz))); ref.SetTextThickness(mm(0.15))
+        cy = fp.GetCourtyard(pcbnew.F_CrtYd).BBox() if not fp.GetCourtyard(pcbnew.F_CrtYd).IsEmpty() else fp.GetBoundingBox(False, False)
+        l, t, r, bt = bbox_mm(cy)
+        cx, cyc = (l + r) / 2, (t + bt) / 2
+        n = len(fp.GetReference()); tw, th = 0.75 * sz * n + 0.2, sz + 0.2
+        cands = [(cx, t - th / 2 - 0.05, 0), (cx, bt + th / 2 + 0.05, 0), (l - th / 2 - 0.05, cyc, 90), (r + th / 2 + 0.05, cyc, 90),
+                 (cx, t + th / 2 + 0.1, 0), (cx, bt - th / 2 - 0.1, 0), (cx, cyc, 0), (cx, cyc, 90)]
+        ref.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER); ref.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
+        ref.SetKeepUpright(True)
+        best = None
+        for (x, y, rot) in cands:
+            for ang in (rot, rot - fp.GetOrientationDegrees()):
+                ref.SetTextAngleDegrees(ang); ref.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
+                box = bbox_mm(ref.GetBoundingBox())
+                if (box[2] - box[0] > box[3] - box[1]) == (rot == 0): break
+            if box[0] < edge[0] or box[1] < edge[1] or box[2] > edge[2] or box[3] > edge[3]: continue
+            if any(overlap(box, p) for p in pads + holes + taken): continue
+            best = (x, y, ang, box); break
+        if best is None:
+            pts = sorted(((dx * 0.5, dy * 0.5) for dx in range(-10, 11) for dy in range(-10, 11)), key=lambda d: d[0] ** 2 + d[1] ** 2)
+            for dx, dy in pts:
+                for ang in (0, 90, -fp.GetOrientationDegrees(), 90 - fp.GetOrientationDegrees()):
+                    ref.SetTextAngleDegrees(ang); ref.SetPosition(pcbnew.VECTOR2I(mm(cx + dx), mm(cyc + dy)))
+                    box = bbox_mm(ref.GetBoundingBox())
+                    if box[0] < edge[0] or box[1] < edge[1] or box[2] > edge[2] or box[3] > edge[3]: continue
+                    if any(overlap(box, p) for p in pads + holes + taken): continue
+                    best = (cx + dx, cyc + dy, ang, box); break
+                if best: break
+        if best is None:
+            print('ref under part:', fp.GetReference())
+            x, y, ang = cx, cyc, 0
+        else:
+            x, y, ang, box = best
+        ref.SetTextAngleDegrees(ang); ref.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
+        box = bbox_mm(ref.GetBoundingBox())
+        taken.append(box)
+
+if __name__ == '__main__':
+    path = sys.argv[1]
+    b = pcbnew.LoadBoard(path)
+    for z in list(b.Zones()):
+        if not z.GetIsRuleArea(): b.Remove(z)
+    for d in list(b.GetDrawings()):
+        if isinstance(d, pcbnew.PCB_TEXT): b.Remove(d)
+    gnd = b.FindNet('GND')
+    add_zone(b, pcbnew.F_Cu, gnd); add_zone(b, pcbnew.B_Cu, gnd)
+    blocks = []
+    # terminal labels between the PhotoMOS row and the terminal bodies
+    fps = {f.GetReference(): f for f in b.GetFootprints()}
+    def pad_xy(ref, n):
+        p = [q for q in fps[ref].Pads() if q.GetNumber() == str(n)][0].GetPosition()
+        return pcbnew.ToMM(p.x) - OX, pcbnew.ToMM(p.y) - OY
+    ylab = pad_xy('J1', 1)[1] - 4.35
+    for ref, labels in (('J1', ['12V', 'GND', 'A', 'B']), ('J2', ['12V', 'GND', 'A', 'B']), ('J3', ['~', '~'])):
+        for i, s in enumerate(labels, 1):
+            x, _ = pad_xy(ref, i)
+            t = text(b, s, x, ylab, 0.75, bold=True)
+            blocks.append(bbox_mm(t.GetBoundingBox()))
+    # titles on the bottom silk, under the terminals
+    for ref, s in (('J1', 'ERV'), ('J2', 'SCREEN'), ('J3', 'NEST 24VAC')):
+        x1, y1 = pad_xy(ref, 1); n = len(fps[ref].Pads())
+        x2, _ = pad_xy(ref, n)
+        text(b, s, (x1 + x2) / 2, y1 + 2.6, 1.0, layer=pcbnew.B_SilkS, bold=True)
+    for k, s in enumerate(('ERV PROXY rev 2.0', 'XIAO ESP32-C6', 'holes 58 mm square')):
+        text(b, s, 32.5, 26.0 + k * 1.4, 0.8 if k < 2 else 0.7, layer=pcbnew.B_SilkS)
+    # group names on top
+    text(b, 'ERV', 21.9, 49.0, 0.8, rot=90, bold=True)
+    text(b, 'SCREEN', 46.0, 47.0, 0.8, rot=90, bold=True)
+    text(b, 'NEST', 59.0, 55.3, 0.8, bold=True)
+    text(b, 'PWR', 43.2, 9.0, 0.8, rot=90, bold=True)
+    text(b, 'BYPASS', 43.2, 14.5, 0.7, rot=90, bold=True)
+    text(b, 'BUS A (ERV)', 11.2, 23.9, 0.8, bold=True)
+    text(b, 'BUS B (SCREEN)', 52.5, 38.7, 0.8, bold=True)
+    text(b, 'JP: 120R TERM', 6.0, 44.9, 0.7)
+    text(b, 'POWER 12V>5V', 8.5, 13.2, 0.7)
+    text(b, 'USB-C PLUG CLEARANCE', 32.5, 30.0, 0.8)
+    text(b, 'keep free', 32.5, 31.6, 0.7)
+    text(b, 'NO COPPER: ANTENNA', 32.5, 2.2, 0.7, layer=pcbnew.B_SilkS)
+    for t in list(b.GetDrawings()):
+        if isinstance(t, pcbnew.PCB_TEXT) and t.GetLayer() == pcbnew.F_SilkS: blocks.append(bbox_mm(t.GetBoundingBox()))
+    place_refs(b, blocks)
+    filler = pcbnew.ZONE_FILLER(b); filler.Fill(b.Zones())
+    pcbnew.SaveBoard(path, b)
+    print('finished')

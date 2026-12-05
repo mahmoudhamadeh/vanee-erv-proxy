@@ -1,5 +1,9 @@
 # Hardware
 
+This page describes the **production build** (M5Stack modules and a relay board). A single custom PCB
+based on the XIAO ESP32-C6 is available as an alternative for permanent installs: see
+[Custom PCB (rev 2, ESP32-C6)](HARDWARE_PCB_C6.md).
+
 All proxy electronics are powered from the ERV's own 12 V terminal and mounted beside the unit in 3D-printed
 housings. Only the RS-485 data pair is switched; 12 V and GND pass straight through to the wall screen.
 

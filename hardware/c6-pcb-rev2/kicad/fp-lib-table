@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "erv_proxy")(type "KiCad")(uri "${KIPRJMOD}/erv_proxy.pretty")(options "")(descr "ERV proxy project footprints"))
+)
