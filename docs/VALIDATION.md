@@ -27,5 +27,6 @@ V150H75NS and VTTOUCHW by reading the full logs.
 | API outages affecting only the ERV node | 4, from 2 s to 313 s, no ESP reboot where uptime was available |
 
 The Python tools and their tests are in [`tools/`](../tools) (see [PC tools](TOOLS.md)) and run in CI.
-The C++ unit-test harness (114+ checks) and the ESPHome host-build checks are not yet in this repository;
-see [Roadmap](ROADMAP.md).
+The PC C++ simulation and the ESPHome host-build checks in the table above were run during development,
+but their source was not kept and is not in this repository. New C++ unit tests are on the
+[Roadmap](ROADMAP.md).

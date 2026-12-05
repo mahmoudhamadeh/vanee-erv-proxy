@@ -7,7 +7,8 @@ From the read-only audit of 5 December 2026. Items are grouped by what they touc
 - [x] Production component, device YAML and HA package in git
 - [x] Full documentation set
 - [x] Python decoding tools, emulator and tests, with CI
-- [ ] Add the C++ unit-test harness for `NestVentController`, `ErvCommWatchdog` and the bus engines
+- [ ] Write new C++ unit tests (g++ with ESPHome stubs, run in CI) for `NestVentController`, `ErvCommWatchdog`
+      and the bus engines; the original development harness was not kept
 - [ ] CI: run `esphome config` on the device YAML on every push
 - [ ] A seed snapshot from the V150H75NS + VTTOUCHW (the included one is from a BLP150E75NS + VTSPEEDW)
 
