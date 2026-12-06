@@ -1,0 +1,36 @@
+name: esphome-build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [vanee-erv-proxy.yaml, vanee-erv-proxy-c6.yaml]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ matrix.config }}-2026.11.2
+      - run: pip install esphome==2026.11.2
+      - name: Prepare a build folder with throwaway secrets
+        run: |
+          mkdir build
+          cp esphome/${{ matrix.config }} build/
+          ln -s ../components build/my_components
+          {
+            echo 'wifi_ssid: "ci"'
+            echo 'wifi_password: "ci-password"'
+            echo "VanEE_api_key: \"$(openssl rand -base64 32)\""
+            echo 'VanEE_fallback_password: "ci-password"'
+          } > build/secrets.yaml
+      - name: Compile
+        run: esphome compile build/${{ matrix.config }}
