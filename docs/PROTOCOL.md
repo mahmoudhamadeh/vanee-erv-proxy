@@ -123,7 +123,7 @@ Each row is sent as one atomic group, in this order.
 
 ## Fault log
 
-`0x0AF0` holds 10 entries of 12 bytes, newest first:
+`0x0AF0` holds 10 entries of 12 bytes (order of entries not yet known):
 
 | Bytes | Type | Meaning |
 | --- | --- | --- |
