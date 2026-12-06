@@ -38,6 +38,8 @@ Planned improvements, grouped by what they touch.
       protocol docs
 - [ ] Replace airflow-based defrost detection with the ERV's own flag once `[Watch]` finds it
 - [ ] Explain the ~155 CFM exhaust samples every 11-12 hours
+- [ ] Confirm fault code `1` (ERV held Standby for 30 s when asked to restart within ~5 s). If it is a
+      restart lockout, hold mode changes out of Standby for 30 s in the firmware instead of retrying into it
 
 ## Hardware
 

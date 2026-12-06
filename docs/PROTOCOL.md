@@ -79,7 +79,7 @@ sequenceDiagram
 | `0x0830` | u32 | R/W | Filter time remaining, seconds |
 | `0x0930` | u32 | R/W | Filter interval, seconds (default 7,776,000 = 90 days) |
 | `0x0130` | u8 | W | Filter reset trigger, write `01` |
-| `0x0AF0` | 120 B | R | Fault log, 10 entries of 12 bytes (e.g. E50 = communication lost) |
+| `0x0AF0` | 120 B | R | Fault log, 10 entries of 12 bytes (see [Fault log](#fault-log)) |
 | `0x1600` | 0 B | W | Fault log clear trigger (empty write; never polled) |
 | `0x0BF0` | 30 B string | R | Unit profile identifier, e.g. `STD`, read by the screen at boot |
 | `0x0050` | 0 B | W | Heartbeat |
@@ -121,8 +121,25 @@ Each row is sent as one atomic group, in this order.
 | Humidity setpoint | `0x0A22 = sp`, `0x0C22 = sp` |
 | Filter reset | `0x0930 = interval`, `0x0130 = 01`, `0x0830 = interval` |
 
+## Fault log
+
+`0x0AF0` holds 10 entries of 12 bytes, newest first:
+
+| Bytes | Type | Meaning |
+| --- | --- | --- |
+| 0-3 | int32 | Fault code; `-1` (`FF FF FF FF`) = empty slot |
+| 4-7 | u32 | Start, in ms of ERV uptime (inferred) |
+| 8-11 | u32 | End, in ms of ERV uptime (inferred) |
+
+The time fields are inferred from one entry on the reference unit: code `1`, lasting 29.9 s, whose start
+and end matched the ERV uptime (`0x1400`) and Home Assistant history to the second. In that window the
+ERV had just been put in Standby and was asked for Continuous HIGH within about 5 s; it held Standby and
+ignored the request for 30 s, then accepted it. Code `1` may therefore mark a restart lockout after
+Standby rather than a hardware fault. Not confirmed.
+
 ## Unknowns
 
+- The meaning of fault code `1` (see [Fault log](#fault-log)) and of other codes.
 - No native defrost flag has been identified yet; defrost is inferred from airflow (see
   [Firmware](FIRMWARE.md#defrost-detection)). The `[Watch]` logger is there to find it.
 - `0x0620` and several installer registers are logged but not decoded.

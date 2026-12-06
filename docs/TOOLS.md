@@ -9,7 +9,7 @@ proxy on a PC before it moved to the ESP32. They need Python 3.10+ and `pyserial
 | `broan_sniff.py` | Decode traffic live from a USB-RS485 adapter (receive only), or offline from a serial capture or an ESPHome UART debug log; compare two snapshots |
 | `erv_emulator.py` | `bench`: act as the ERV for a wall control on a bench supply. `proxy`: the PC sits between a real ERV and the wall control, exactly like the ESP32 does |
 | `dump_to_snapshot.py` | Turn the proxy's **Dump Proxy Register Cache** log into a snapshot, with no extra hardware |
-| `seed/V150H75NS-VTTOUCHW.snapshot.json` | 60 register values from the reference unit (VanEE V150H75NS + VTTOUCHW), made with `dump_to_snapshot.py`. The fault log `0x0AF0` is not included because the dump shows only its first 12 bytes |
+| `seed/V150H75NS-VTTOUCHW.snapshot.json` | 61 register values from the reference unit (VanEE V150H75NS + VTTOUCHW), including the full fault log, made with `dump_to_snapshot.py` |
 | `seed/BLP150E75NS-VTSPEEDW.snapshot.json` | 29 register values from the public [whiskthecat/Broan485](https://github.com/whiskthecat/Broan485) captures, to start bench tests |
 | `tests/test_proto.py` | Known frames from the reverse-engineering write-up, framer resync, register parsing, float decoding; optionally every frame in the Broan485 captures |
 | `tests/test_emulator_sim.py` | End-to-end simulation over virtual serial ports (Linux and macOS only): discovery, token, reads, writes, and ERV → cache → screen flow in proxy mode |
