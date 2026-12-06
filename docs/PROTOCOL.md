@@ -143,5 +143,6 @@ Standby rather than a hardware fault. Not confirmed.
 - No native defrost flag has been identified yet; defrost is inferred from airflow (see
   [Firmware](FIRMWARE.md#defrost-detection)). The `[Watch]` logger is there to find it.
 - `0x0620` and several installer registers are logged but not decoded.
-- Exhaust airflow on the reference unit reports a single ~155 CFM sample about every 11-12 hours while supply
-  stays near 85 CFM. Cause not yet known.
+- Exhaust airflow sometimes reads about 155 CFM for one sample while supply reads about 30 CFM. This is
+  fan start-up: it happens in the first 10 s after the ERV leaves Standby, and both fans settle at the
+  set speed within about a minute. Only some starts show it, because airflow is sampled every 10 s.
