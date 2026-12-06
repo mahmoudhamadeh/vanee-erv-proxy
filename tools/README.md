@@ -11,6 +11,7 @@ ERV to the touchscreen on a second bus. Builds on
 | `broan_sniff.py` | Decode traffic live (USB-RS485, receive only) or from a capture / ESPHome log; `diff` two snapshots |
 | `erv_emulator.py` | `bench`: act as the ERV for a wall control on a bench supply. `proxy`: PC in the middle of a real ERV and the wall control |
 | `dump_to_snapshot.py` | Turn the proxy's "Dump Proxy Register Cache" log into a snapshot (see docs/TOOLS.md) |
+| `seed/V150H75NS-VTTOUCHW.snapshot.json` | 60 register values from a VanEE V150H75NS + VTTOUCHW, from the proxy's register dump |
 | `seed/BLP150E75NS-VTSPEEDW.snapshot.json` | 29 register values from whiskthecat's public captures, to start bench tests |
 | `tests/` | Protocol tests against 48,614 real frames; end-to-end simulation of bench and proxy over virtual serial ports |
 

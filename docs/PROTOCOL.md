@@ -59,7 +59,7 @@ sequenceDiagram
 | Key | Type | Dir | Meaning |
 | --- | --- | --- | --- |
 | `0x0020` | u8 | R/W | Active operating mode (see mode table) |
-| `0x0120` | u8 | R | Mirror of `0x0020` |
+| `0x0120` | u8 | R | Related to the mode. Reported as a mirror of `0x0020` during development, but read `00` on the reference unit while `0x0020` was `0B` (Continuous MED). Meaning not confirmed |
 | `0x0220` | u8 | R | Base / return mode: the user mode while `0x0020` shows Turbo, Dehumidifying, Humidistat Hold or Starting Up |
 | `0x0620` | u8 | R | State flag, meaning not yet mapped (logged on change) |
 | `0x0720` | u8 | R | Live fan state: `00` stopped, `01` LOW, `04` MED, `02` HIGH, `03` TURBO |

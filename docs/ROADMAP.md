@@ -9,7 +9,8 @@ Planned improvements, grouped by what they touch.
 - [x] Python decoding tools, emulator and tests, with CI
 - [x] C++ unit tests for `NestVentController`, `ErvCommWatchdog`, both bus engines and the relay link, run in CI
 - [ ] CI: run `esphome config` on the device YAML on every push
-- [ ] A seed snapshot from the V150H75NS + VTTOUCHW (the included one is from a BLP150E75NS + VTSPEEDW)
+- [x] A seed snapshot from the V150H75NS + VTTOUCHW
+- [ ] Print long values in full in the register dump, so the fault log `0x0AF0` can be included in snapshots
 
 ## Security and data hygiene (one OTA flash)
 

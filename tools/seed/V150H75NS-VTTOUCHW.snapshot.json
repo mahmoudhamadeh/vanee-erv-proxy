@@ -1,0 +1,422 @@
+{
+ "0020": {
+  "hex": "0b",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Fan mode",
+  "decoded": "byte 11"
+ },
+ "0022": {
+  "hex": "00000000",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 0 / float 0"
+ },
+ "0030": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0100": {
+  "hex": "01cc28",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Firmware version",
+  "decoded": "hex 01 cc 28"
+ },
+ "0120": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0122": {
+  "hex": "b0040000",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 1200"
+ },
+ "01E0": {
+  "hex": "e838e140",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Temperature in (C)",
+  "decoded": "int 1088501992 / float 7.038"
+ },
+ "0220": {
+  "hex": "0b",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Base mode",
+  "decoded": "byte 11"
+ },
+ "0222": {
+  "hex": "60090000",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "INT mode on-time (s)",
+  "decoded": "int 2400"
+ },
+ "0230": {
+  "hex": "01",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0322": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0330": {
+  "hex": "00000000",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 0 / float 0"
+ },
+ "0421": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0422": {
+  "hex": "00009e42",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 1117650944 / float 79"
+ },
+ "0430": {
+  "hex": "00000000",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 0 / float 0"
+ },
+ "0450": {
+  "hex": "cc342742",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Controller humidity (write only)",
+  "decoded": "int 1109865676 / float 41.8"
+ },
+ "0510": {
+  "hex": "c93e9e42",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Intake CFM",
+  "decoded": "int 1117667017 / float 79.12"
+ },
+ "0521": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0550": {
+  "hex": "94deaf41",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Controller temperature (write only)",
+  "decoded": "int 1102044820 / float 21.98"
+ },
+ "0610": {
+  "hex": "18f39d42",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Exhaust CFM",
+  "decoded": "int 1117647640 / float 78.97"
+ },
+ "0620": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0621": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0622": {
+  "hex": "00009e42",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "MED target CFM in",
+  "decoded": "int 1117650944 / float 79"
+ },
+ "0720": {
+  "hex": "04",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Active mode",
+  "decoded": "byte 4"
+ },
+ "0820": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "0822": {
+  "hex": "00009e42",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "MED target CFM out",
+  "decoded": "int 1117650944 / float 79"
+ },
+ "0830": {
+  "hex": "32305400",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Seconds until filter reset",
+  "decoded": "int 5517362"
+ },
+ "0850": {
+  "hex": "01",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0930": {
+  "hex": "00a77600",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Filter life stage",
+  "decoded": "int 7776000"
+ },
+ "0950": {
+  "hex": "28000000",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 40"
+ },
+ "0A22": {
+  "hex": "00002042",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Target humidity (b)",
+  "decoded": "int 1109393408 / float 40"
+ },
+ "0A50": {
+  "hex": "00009642",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "MIN target CFM in",
+  "decoded": "int 1117126656 / float 75"
+ },
+ "0B50": {
+  "hex": "00009642",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "MIN target CFM out",
+  "decoded": "int 1117126656 / float 75"
+ },
+ "0BF0": {
+  "hex": "535444000000000000000000000000000000000000000000000000000000",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW; tail from built-in seed)",
+  "t": null,
+  "name": "",
+  "decoded": "str 'STD'"
+ },
+ "0C21": {
+  "hex": "01",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0C22": {
+  "hex": "00002042",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Target humidity (a)",
+  "decoded": "int 1109393408 / float 40"
+ },
+ "0C50": {
+  "hex": "00000c42",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 1108082688 / float 35"
+ },
+ "0D21": {
+  "hex": "01",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "0D50": {
+  "hex": "00009642",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 1117126656 / float 75"
+ },
+ "0E22": {
+  "hex": "02",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 2"
+ },
+ "0E50": {
+  "hex": "0000aa42",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "MAX target CFM in",
+  "decoded": "int 1118437376 / float 85"
+ },
+ "0F22": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Humidity control on/off",
+  "decoded": "byte 0"
+ },
+ "0F50": {
+  "hex": "0000aa42",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "MAX target CFM out",
+  "decoded": "int 1118437376 / float 85"
+ },
+ "1022": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "1050": {
+  "hex": "00003442",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 1110704128 / float 45"
+ },
+ "1150": {
+  "hex": "380cf142",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 1123093560 / float 120.5"
+ },
+ "1200": {
+  "hex": "ffffffff",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int -1"
+ },
+ "1250": {
+  "hex": "02",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 2"
+ },
+ "1350": {
+  "hex": "03",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 3"
+ },
+ "1400": {
+  "hex": "a81f2500",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Uptime (s)",
+  "decoded": "int 2432936"
+ },
+ "1450": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "1610": {
+  "hex": "37cc0443",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 1124387895 / float 132.8"
+ },
+ "1650": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "1710": {
+  "hex": "380cf142",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 1123093560 / float 120.5"
+ },
+ "1750": {
+  "hex": "0000aa42",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 1118437376 / float 85"
+ },
+ "1850": {
+  "hex": "0000aa42",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "int 1118437376 / float 85"
+ },
+ "1950": {
+  "hex": "00",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 0"
+ },
+ "1A00": {
+  "hex": "ffffffff",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "Warning code (-1 = OK)",
+  "decoded": "int -1"
+ },
+ "2050": {
+  "hex": "01",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ },
+ "2150": {
+  "hex": "01",
+  "source": "proxy register dump (VanEE V150H75NS + VTTOUCHW)",
+  "t": null,
+  "name": "",
+  "decoded": "byte 1"
+ }
+}
