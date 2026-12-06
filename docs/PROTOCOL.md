@@ -94,7 +94,7 @@ sequenceDiagram
 | `0x08` | Intermittent (Timer) | Selectable | Runs `0x0222` s per hour at speed `0x0E22`, then idles |
 | `0x09` | Continuous LOW | Selectable | |
 | `0x0B` | Continuous MED | Selectable | |
-| `0x0A` | Continuous HIGH | Selectable | ~85 CFM on the test unit |
+| `0x0A` | Continuous HIGH | Selectable | ~85 CFM on the reference unit |
 | `0x0C` | Turbo / Override | Selectable | High-speed boost for `0x0022` s, then returns to `0x0220` |
 | `0x0F` | Away | Selectable | Low-occupancy schedule |
 | `0x11` | SMART / Auto | Selectable | ERV-managed speed |
@@ -126,5 +126,5 @@ Each row is sent as one atomic group, in this order.
 - No native defrost flag has been identified yet; defrost is inferred from airflow (see
   [Firmware](FIRMWARE.md#defrost-detection)). The `[Watch]` logger is there to find it.
 - `0x0620` and several installer registers are logged but not decoded.
-- Exhaust airflow on the test unit reports a single ~155 CFM sample about every 11-12 hours while supply
+- Exhaust airflow on the reference unit reports a single ~155 CFM sample about every 11-12 hours while supply
   stays near 85 CFM. Cause not yet known.

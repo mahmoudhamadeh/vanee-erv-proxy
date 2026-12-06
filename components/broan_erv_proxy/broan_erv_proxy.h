@@ -781,7 +781,7 @@ class BroanErvProxy : public Component {
   bool erv_fault_{false};          // see erv_comm_fault()
   // While a write to `key` is in progress, ERV read replies that still carry the old value are
   // ignored. The ERV acknowledges a write immediately but applies it 100-450 ms later (measured on
-  // the user's unit), so the guard lasts until the ERV reports the written value, with a deadline:
+  // the reference unit), so the guard lasts until the ERV reports the written value, with a deadline:
   // 3 s while queued, then 1.5 s after the ERV's ack. After the deadline the ERV's value wins.
   struct WriteGuard { uint32_t deadline; std::vector<uint8_t> expect; };
   std::map<uint16_t, WriteGuard> write_guard_;

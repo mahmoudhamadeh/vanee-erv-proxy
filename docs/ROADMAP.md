@@ -1,10 +1,10 @@
 # Roadmap
 
-From the read-only audit of the production system. Items are grouped by what they touch.
+Planned improvements, grouped by what they touch.
 
 ## Repository and docs (no device impact)
 
-- [x] Production component, device YAML and HA package in git
+- [x] Component, device YAML and HA package in one repository
 - [x] Full documentation set
 - [x] Python decoding tools, emulator and tests, with CI
 - [ ] Write new C++ unit tests (g++ with ESPHome stubs, run in CI) for `NestVentController`, `ErvCommWatchdog`
@@ -14,7 +14,7 @@ From the read-only audit of the production system. Items are grouped by what the
 
 ## Security and data hygiene (one OTA flash)
 
-- [ ] API encryption key and OTA password (none today)
+- [ ] API encryption key and OTA password in the device YAML
 - [ ] Coarser telemetry filters (`delta` 0.2 °C and 1 CFM plus a 60 s heartbeat), or recorder exclusions
 - [ ] `debug:` component for free heap, loop time and reset reason
 - [ ] Diagnostic sensors from the existing counters: checksum errors, write retries and drops, cache

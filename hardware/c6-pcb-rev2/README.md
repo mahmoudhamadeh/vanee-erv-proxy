@@ -146,7 +146,7 @@ Through-hole proxy board, sized to sit on the four standoffs of the wall base in
 - **Board:** `esp32: variant: esp32c6`, `board: esp32-c6-devkitc-1`, 4 MB flash, ESP-IDF.
 - **Device name:** `erv-proxy-c6`. Entity names are unchanged.
 - **Antenna:** two internal GPIO switches hold GPIO3 low (RF switch powered) and GPIO14 low (ceramic antenna) from boot.
-- **Validation:** checked with `esphome config` (ESPHome 2026.10.2). A full compile was not possible in my workspace because Espressif's download servers are blocked there. Compile it in your dashboard.
+- **Validation:** checked with `esphome config` (ESPHome 2026.10.2). A full compile has not been done yet; compile it in the ESPHome dashboard before flashing.
 - **Single core:** the C6 has one main core, like the C5. Watch `Miss:` in the first day of logs.
 - **Home Assistant:** use the same `erv_google_home.yaml` package. Replace the device_id in `sensor.erv_entity_resolver` with the new device's.
 

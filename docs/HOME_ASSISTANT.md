@@ -104,7 +104,7 @@ ERV device ID (Settings → Devices → the ERV → the ID in the URL), or rely 
 
 ## Google Home bridge (pick one, never both)
 
-| | A. Matter Hub (local, used in production) | B. HA Google Assistant integration (cloud) |
+| | A. Matter Hub (local, validated) | B. HA Google Assistant integration (cloud) |
 | --- | --- | --- |
 | Exposed as | One "Air Purifier" named VanEE ERV | Fan with modes |
 | Controls | Power, Low/Med/High slider, Auto | On/off, speeds 1-3, all presets |
@@ -123,6 +123,6 @@ Not part of the package yet (see [Roadmap](ROADMAP.md)):
 
 ## Recorder
 
-Airflow and intake temperature change on almost every 10 s sample. On the production system they write
-about 17,000 rows a day. If that matters to you, exclude them from the recorder or raise the `delta`
+Airflow and intake temperature change on almost every 10 s sample, so with the default filters they can
+write well over 10,000 recorder rows a day. If that matters, exclude them from the recorder or raise the `delta`
 filters in the device YAML.

@@ -32,10 +32,14 @@ flowchart LR
 
 ## Status
 
-In daily production use on one VanEE V150H75NS with a VTTOUCHW screen, ESPHome
-2026.11.2 (ESP-IDF) and Home Assistant 2026.12. In the first 10 days of recorder history the ERV never
-reported "No ERV communication", and Nest-driven ventilation ran ~29 call cycles a day as designed.
-The alternative custom-PCB build is designed but not yet built. Other models are untested; see [Compatibility](#compatibility).
+| Part | Status |
+| --- | --- |
+| Firmware component, device YAML, HA package | Validated on a VanEE V150H75NS with a VTTOUCHW screen, ESPHome 2026.11 (ESP-IDF), Home Assistant 2026.12 |
+| Main hardware (M5Stack modules + relay board) | Validated |
+| Alternative hardware (custom ESP32-C6 PCB + enclosure) | Experimental: designed, not built or tested |
+| Other ERV models | Untested; see [Compatibility](#compatibility) |
+
+How the validated parts were checked is in [Validation](docs/VALIDATION.md).
 
 ## Features
 
@@ -58,7 +62,7 @@ The alternative custom-PCB build is designed but not yet built. Other models are
 | Path | What it is |
 | --- | --- |
 | [`components/broan_erv_proxy/`](components/broan_erv_proxy) | The ESPHome external component (C++ engine + Python schema) |
-| [`esphome/broan-erv-proxy.yaml`](esphome/broan-erv-proxy.yaml) | The production device configuration (entities, scripts, watchdog, Nest logic) |
+| [`esphome/broan-erv-proxy.yaml`](esphome/broan-erv-proxy.yaml) | Device configuration for the main hardware (entities, scripts, watchdog, Nest logic) |
 | [`esphome/broan-erv-proxy-c6.yaml`](esphome/broan-erv-proxy-c6.yaml) | Device configuration for the custom ESP32-C6 PCB |
 | [`esphome/secrets.example.yaml`](esphome/secrets.example.yaml) | Template for the secrets the YAML expects |
 | [`home-assistant/packages/erv_google_home.yaml`](home-assistant/packages/erv_google_home.yaml) | HA package: unified `fan.erv` entity for Google Home / Matter |
@@ -105,7 +109,7 @@ Full steps, including first-boot checks, are in [Installation](docs/INSTALLATION
 
 | Item | Status |
 | --- | --- |
-| VanEE V150H75NS + VTTOUCHW | Verified in production |
+| VanEE V150H75NS + VTTOUCHW | Validated |
 | Other Broan / NuTone / Venmar / VanEE AI Series ERVs and HRVs with VTTOUCHW | Expected to work; register set and mode bytes may differ. Start in "Just a sensor in HA" mode and check the boot report |
 | ESPHome | 2026.11.x with ESP-IDF (2026.10 also used) |
 | Home Assistant | 2026.12 (package tested on 2026.2 and later) |

@@ -29,7 +29,7 @@ minutes the wiring is open.
 
 ### Securing the node (recommended)
 
-The production YAML currently has no API encryption and no OTA password. Add them before deploying:
+The device YAML ships without API encryption or an OTA password. Add both before deploying:
 
 ```yaml
 api:
@@ -71,7 +71,7 @@ Power the ESP and open the logs (`esphome logs broan-erv-proxy.yaml`). Expected 
 | `PROXY | BusA(ERV) … Err:0 | BusB(Wall) … Err:0 Miss:0` | Healthy, every 15 s |
 
 If either bus shows only `Err` counts, swap A and B on that bus. If the boot report lists differing
-registers, your unit differs from the test unit: keep "Just a sensor in HA" until you have checked them.
+registers, your unit differs from the reference unit: keep "Just a sensor in HA" until you have checked them.
 
 ## 5. Home Assistant
 

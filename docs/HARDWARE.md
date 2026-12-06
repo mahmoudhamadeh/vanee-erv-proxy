@@ -4,8 +4,8 @@ Two builds run the same firmware component:
 
 | Build | Status | Section |
 | --- | --- | --- |
-| Main: M5Stack modules + relay board | In production | [Main hardware](#main-hardware-m5stack-build) |
-| Alternative: custom PCB with XIAO ESP32-C6 | Designed, not yet built | [Alternative hardware](#alternative-hardware-custom-pcb-xiao-esp32-c6) |
+| Main: M5Stack modules + relay board | Validated | [Main hardware](#main-hardware-m5stack-build) |
+| Alternative: custom PCB with XIAO ESP32-C6 | Experimental, not tested | [Alternative hardware](#alternative-hardware-custom-pcb-xiao-esp32-c6) |
 
 ## Main hardware (M5Stack build)
 
@@ -112,9 +112,9 @@ build. Leave termination off unless you see framing or checksum errors that a sw
 
 ### Placement and radio
 
-The Atom's chip antenna sits next to the ERV's metal cabinet. The production unit sees -58 to -75 dBm
-(average -65 dBm). If yours is worse than -70 dBm, relocate the Atom, use an external-antenna ESP32-S3,
-or move to wired Ethernet.
+The Atom's chip antenna sits next to the ERV's metal cabinet, which weakens Wi-Fi. Check **ERV Proxy WiFi
+Signal** after installing. If it is below about -70 dBm, relocate the Atom, use an external-antenna
+ESP32-S3, or move to wired Ethernet.
 
 ## Alternative hardware: custom PCB (XIAO ESP32-C6)
 
@@ -122,8 +122,8 @@ A single through-hole board that replaces the stacked M5Stack modules, the D-229
 Omron relay of the main build. It is meant for a permanent, tidy installation in a
 3D-printed wall base. The firmware component is the same; only the device YAML differs.
 
-**Status: designed, not yet built or tested on the ERV.** The production system still runs the
-M5Stack build.
+**Status: experimental.** Designed, but not yet built or tested on an ERV. Use the main hardware for a
+validated installation.
 
 Design files: [`hardware/c6-pcb-rev2/`](../hardware/c6-pcb-rev2) (KiCad 7 project, Gerbers for PCBWay,
 Digi-Key Canada BOM, schematic and assembly PDFs, the Python generator). Device YAML:
@@ -217,7 +217,7 @@ None of the used pins is an ESP32-C6 strapping pin (GPIO8, 9, 15).
 
 ### Firmware differences
 
-`esphome/broan-erv-proxy-c6.yaml` is the production YAML with these changes:
+`esphome/broan-erv-proxy-c6.yaml` is the main-hardware YAML with these changes:
 
 - `esp32: variant: esp32c6`, board `esp32-c6-devkitc-1`, 4 MB flash, ESP-IDF.
 - Node name `erv-proxy-c6`. Entity names are unchanged, but Home Assistant sees a new device, so entity

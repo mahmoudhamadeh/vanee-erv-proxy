@@ -79,7 +79,7 @@ ignores older ERV values for that key:
 
 ## Seeds and the boot report
 
-`seed_defaults_()` pre-loads 61 registers captured from the test unit, including the 120-byte empty fault
+`seed_defaults_()` pre-loads 61 registers captured from the reference unit (VanEE V150H75NS), including the 120-byte empty fault
 log and `0x0BF0 = "STD"`. Seeds exist only so Bus B can answer immediately with correct lengths; they
 are never published to HA. The boot report records, relative to boot: first ERV token, first full
 sweep, extra registers read once, seed mismatches (up to 24), first screen frame, first token accepted,
