@@ -4,6 +4,7 @@ Newest first.
 
 | Date | Version | Change |
 | --- | --- | --- |
+| 2026-12-06 | 1.2.0 | Two-part PLA+ enclosure for the custom PCB: print-ready STLs, STEP solids, OpenSCAD and build123d sources |
 | 2026-12-05 | 1.1.0 | Alternative hardware: custom PCB rev 2.0 (XIAO ESP32-C6, MAX3485, PhotoMOS fail-safe, AC opto Nest input) with its device YAML and design review |
 | 2026-12-05 | 1.0.0 | First release as a standalone repository: production component, device YAML and HA package from the live system, PC tools and tests, full documentation |
 | 2026-12-04 | Phase 11 | ERV Proxy Uptime and ERV Proxy WiFi Signal sensors. Built with ESPHome 2026.11.2 |

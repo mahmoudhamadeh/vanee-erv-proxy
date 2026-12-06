@@ -43,4 +43,5 @@ From the read-only audit of 5 December 2026. Items are grouped by what they touc
 - [ ] Inline fuse on the proxy's 12 V branch
 - [ ] Document relay-board driver and flyback, and transceiver termination settings
 - [ ] Custom PCB rev 2: build, bench-test against the PC emulator, then trial on the ERV (see [review findings](HARDWARE_PCB_C6.md#review-findings-5-dec-2026))
-- [ ] Custom PCB rev 3: TVS protection on both buses and the Nest input; add the wall-base enclosure files
+- [ ] Custom PCB rev 3: TVS protection on both buses and the Nest input
+- [ ] Enclosure: wall-mount screw holes or keyholes in the base so the cover can be opened in place
