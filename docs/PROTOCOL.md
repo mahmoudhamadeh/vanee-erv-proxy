@@ -134,8 +134,9 @@ Each row is sent as one atomic group, in this order.
 The time fields are inferred from one entry on the reference unit: code `1`, lasting 29.9 s, whose start
 and end matched the ERV uptime (`0x1400`) and Home Assistant history to the second. In that window the
 ERV had just been put in Standby and was asked for Continuous HIGH within about 5 s; it held Standby and
-ignored the request for 30 s, then accepted it. Code `1` may therefore mark a restart lockout after
-Standby rather than a hardware fault. Not confirmed.
+ignored the request for 30 s, then accepted it. A deliberate repeat (Standby, then Continuous HIGH 4-6 s
+later, twice) did not reproduce it: the ERV started at once and logged nothing. So code `1` is not a simple
+restart lockout after Standby; its meaning is still unknown.
 
 ## Unknowns
 
