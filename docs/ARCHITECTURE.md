@@ -33,7 +33,7 @@ flowchart TB
 
 | Layer | File | Responsibility |
 | --- | --- | --- |
-| C++ engine | `components/broan_erv_proxy/broan_erv_proxy.h` | Both RS-485 state machines, register cache, write queue, sensors, pure-logic controllers |
+| C++ engine | `components/broan_erv_proxy/` (`broan_erv_proxy.h/.cpp` and helpers, see [Firmware](FIRMWARE.md)) | Both RS-485 state machines, register cache, write queue, sensors, pure-logic controllers |
 | Python schema | `components/broan_erv_proxy/__init__.py` | Binds the two UARTs and seven native sensors |
 | Device YAML | `esphome/vanee-erv-proxy.yaml` | Template entities, relay scripts, watchdog tick, Nest tick, OTA and boot handling |
 | HA package | `home-assistant/packages/erv_google_home.yaml` | One `fan.erv` entity for voice assistants |

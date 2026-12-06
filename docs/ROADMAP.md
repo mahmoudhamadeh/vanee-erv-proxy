@@ -8,7 +8,7 @@ Planned improvements, grouped by what they touch.
 - [x] Full documentation set
 - [x] Python decoding tools, emulator and tests, with CI
 - [x] C++ unit tests for `NestVentController`, `ErvCommWatchdog`, both bus engines and the relay link, run in CI
-- [ ] CI: run `esphome config` on the device YAML on every push
+- [x] CI: compile both device YAMLs with ESPHome on every push
 - [x] A seed snapshot from the V150H75NS + VTTOUCHW
 - [x] Print long values in full in the register dump, so the fault log `0x0AF0` can be included in snapshots
 
@@ -29,9 +29,10 @@ Planned improvements, grouped by what they touch.
 
 ## Firmware refactor
 
-- [ ] Split the header into `.h` / `.cpp`; move `NestVentController` and `ErvCommWatchdog` to their own files
-- [ ] Native C++ select, number and fan entities (replace 1 s template polling, keep entity IDs)
-- [ ] Fixed ring buffers instead of front-erased vectors for RX
+- [x] Split the header into `.h` / `.cpp`; move `NestVentController` and `ErvCommWatchdog` to their own files
+- [x] Native C++ select and number entities (no template polling, same entity IDs)
+- [ ] Native fan entity on the ESP (would replace the `fan.erv` template package)
+- [x] Fixed-capacity receive buffers instead of front-erased vectors
 - [x] `get_current_mode_byte()` returns 0 when unknown instead of `0x08`
 - [ ] Confirm what `0x0120` holds (it read `00` while `0x0020` was `0B`). If it is not a mode mirror, stop
       predicting it on mode writes (`enqueue_bus_a_write_()` and the ACK and drop paths), and update the

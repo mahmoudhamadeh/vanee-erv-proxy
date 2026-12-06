@@ -4,6 +4,7 @@ Newest first.
 
 | Version | Change |
 | --- | --- |
+| 1.7.0 | Refactor: component split into files, fixed-capacity receive buffers, native select and number controls (same entity IDs), CI compile of both configs |
 | 1.6.0 | Mode byte reads 0 (unknown) until the ERV reports it; screen token-accept time sensor; register dump prints long values in full |
 | 1.5.0 | Security and data hygiene: API encryption, encrypted OTA, fallback access point, coarser telemetry filters, debug and bus-health diagnostic sensors, telemetry unknown while off the buses |
 | 1.4.0 | C++ unit tests for the component (Nest controller, watchdog, Bus A, Bus B, relay link; 140 checks) with CI |

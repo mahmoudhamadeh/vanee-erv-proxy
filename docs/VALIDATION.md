@@ -13,12 +13,13 @@ screen by reading the full logs.
 | Direct-wired baseline | Screen wired straight to the ERV in SMART and Intermittent | Confirmed which screen behaviours are native, not proxy artifacts |
 | Bypass and OTA | Repeated bypass toggles, OTA updates, power loss, simulated ERV faults | Buses quiet 12-22 ms before relay drop; 17 unpolled registers re-read on reconnect; no VTTOUCHW Error 1; status and link sensors correct |
 | Nest and Google Home | Live Nest call transitions, Google app and voice | Call ON → Continuous HIGH, OFF → Standby within 1.0-2.3 s; "Auto", "High", "Medium" and slider zones map correctly |
-| C++ unit tests ([`tests/cpp/`](../tests/cpp)) | `broan_erv_proxy.h` compiled on a PC with stub ESPHome headers, against a simulated ERV and wall screen wired through simulated fail-safe relays | 140 checks, all passing in CI: Nest controller (49), watchdog (19), Bus A (27), Bus B (17), relay link and bypass (28) |
+| C++ unit tests ([`tests/cpp/`](../tests/cpp)) | The component compiled on a PC with stub ESPHome headers, against a simulated ERV and wall screen wired through simulated fail-safe relays | 163 checks, all passing in CI: Nest controller (49), watchdog (19), Bus A (29), Bus B (19), relay link and bypass (30), native controls (12), receive buffer (5) |
+| ESPHome compile (CI) | Both device configs compiled with ESPHome 2026.11.2 on every push | Passing |
 | ESPHome host build + HA | Native host build on a virtual serial port, HA 2026.2 with 1.2 s delayed stand-ins | 18 host checks (no seed leaks, retries, 5 s fault, 1 min retry); 41 package checks (Matter "on + speed" in every mode); `esphome config` clean |
 | Seed check | All 61 seeds against the ERV | 0 differences |
 
 The Python tools and their tests are in [`tools/`](../tools) (see [PC tools](TOOLS.md)) and run in CI.
-The C++ unit tests run in CI on every push. The ESPHome host-build and HA package checks in the table
+The C++ unit tests and a full ESPHome compile of both device configs run in CI on every push. The ESPHome host-build and HA package checks in the table
 were run during development; their source is not in this repository.
 
 ## Running the tests
@@ -30,7 +31,7 @@ sh tests/cpp/run_tests.sh                 # prints "<suite>: N passed, M failed"
 SIM_VERBOSE=1 sh tests/cpp/run_tests.sh   # also prints the component's log lines
 ```
 
-The tests compile `components/broan_erv_proxy/broan_erv_proxy.h` directly, so they always test the
+The tests compile the sources in `components/broan_erv_proxy/` directly, so they always test the
 component in the repository. Each program is one area:
 
 | Program | Covers |
@@ -40,5 +41,7 @@ component in the repository. Each program is one area:
 | `test_bus_a` | Heartbeat, read priority, write groups, retries, stale-command expiry, write guard, faults on the ERV side |
 | `test_bus_b` | Discovery, token handling, cache answers, cache-miss holds, screen writes |
 | `test_link` | Boot delay, relay up and down, bypass, re-sync after bypass, end to end |
+| `test_controls` | Native select and number controls: publishing, 400 ms send delay, fan-speed snap-back |
+| `test_rx_fifo` | The receive buffer: order, consumption, compaction, capacity |
 
 Python: see [PC tools](TOOLS.md).

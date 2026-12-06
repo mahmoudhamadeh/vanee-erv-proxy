@@ -1,12 +1,15 @@
 # Firmware internals
 
-The component is header-only: `components/broan_erv_proxy/broan_erv_proxy.h` holds three classes.
+The component lives in `components/broan_erv_proxy/`:
 
-| Class | Kind | Used from |
+| File | Contents | Used from |
 | --- | --- | --- |
-| `BroanErvProxy` | ESPHome `Component` with `loop()` | Declared by `broan_erv_proxy:` in YAML |
-| `ErvCommWatchdog` | Pure logic, no I/O | YAML `globals` + 1 s `interval` |
-| `NestVentController` | Pure logic, no I/O | YAML `globals` + 10 s `interval` + `nest_apply` script |
+| `broan_erv_proxy.h` / `.cpp` | `BroanErvProxy`, the ESPHome `Component` with `loop()`: bus engines, cache, write queue, sensors, controls | Declared by `broan_erv_proxy:` in YAML |
+| `erv_comm_watchdog.h` | `ErvCommWatchdog`, pure logic, no I/O | YAML `globals` + 1 s `interval` |
+| `nest_vent_controller.h` | `NestVentController`, pure logic, no I/O | YAML `globals` + 10 s `interval` + `nest_apply` script |
+| `erv_entities.h` | `ErvSelect`, `ErvNumber`: native select and number controls | Keys under `broan_erv_proxy:` in YAML |
+| `rx_fifo.h` | `RxFifo`, the fixed-capacity receive buffer of each bus | `BroanErvProxy` |
+| `__init__.py` | Config schema and code generation | ESPHome |
 
 The two pure-logic classes take `millis()` and plain values as inputs, so they compile and run on a PC
 for unit tests (see [`tests/cpp/`](../tests/cpp) and [Validation](VALIDATION.md#running-the-tests)).
@@ -158,9 +161,31 @@ come back as the ERV and the screen report again.
 Calibration offsets are applied in YAML: -2.1 °C on room temperature (screen self-heating) and -3.1 °C on
 intake temperature (duct collar heat gain).
 
+## Native controls
+
+The operating mode, humidity control, fan speed, intermittent minutes, humidity setpoint and Turbo
+duration are native ESPHome select and number entities (`ErvSelect`, `ErvNumber`), configured as keys under
+`broan_erv_proxy:` (`mode_select`, `humidity_control`, `fan_speed`, `intermittent_minutes`,
+`humidity_setpoint`, `turbo_hours`).
+
+- The component publishes a control's value only once the ERV has reported it, and only when it changes
+  (checked every 250 ms). There is no template polling.
+- A change from HA goes to the same `write_*_from_ha()` sequences as before. Mode and fan-speed changes
+  wait 400 ms, so a dragged slider or several quick choices send only the last value.
+- A fan-speed change in SMART, Away, Turbo or Standby is refused: the number shows unknown, then the real
+  speed 300 ms later, so the HA slider snaps back.
+- The entity names are the same as the earlier template entities, so Home Assistant keeps the same
+  entity IDs.
+
+## Receive buffers
+
+Each bus parses frames out of an `RxFifo`: storage for 1,024 bytes allocated once, a read index that
+moves forward as bytes are consumed, and compaction only when the free room runs out. Dropping a byte
+while hunting for a frame start no longer moves the rest of the buffer.
+
 ## Python schema
 
-`__init__.py` declares `DEPENDENCIES = ["uart"]`, `AUTO_LOAD = ["sensor"]`, required `uart_erv` and
+`__init__.py` declares `DEPENDENCIES = ["uart"]`, `AUTO_LOAD = ["sensor", "select", "number"]`, the six optional controls, required `uart_erv` and
 `uart_wall`, and seven optional sensors with device and state classes set (temperature, humidity,
 volume flow rate in ft³/min, duration in days, filter life %).
 
