@@ -633,6 +633,9 @@ class BroanErvProxy : public Component {
     this->write_guard_.clear();
     if (!on) {
       this->erv_fault_ = false;
+      // Off the buses the proxy no longer sees fresh values: show them as unknown in HA instead of
+      // leaving the last readings frozen. They come back once the ERV and the screen report again.
+      this->publish_unknown_();
       ESP_LOGI(TAG, "[Link] DOWN: proxy off the buses (screen <-> ERV direct)");
       return;
     }
@@ -658,6 +661,13 @@ class BroanErvProxy : public Component {
   }
 
   bool is_link_active() const { return this->link_active_; }
+
+  // Cumulative health counters since boot, for diagnostic sensors in the YAML.
+  uint32_t bus_a_checksum_errors() const { return this->bus_a_chk_err_; }
+  uint32_t bus_b_checksum_errors() const { return this->bus_b_chk_err_; }
+  uint32_t write_retries() const { return this->write_retries_; }
+  uint32_t writes_dropped() const { return this->writes_dropped_; }
+  uint32_t screen_cache_misses() const { return this->bus_b_cache_misses_; }
 
   void loop() override {
     const uint32_t now = millis();
@@ -1916,6 +1926,15 @@ class BroanErvProxy : public Component {
     if (this->filter_life_sensor_ != nullptr) {
       const float pct = this->get_filter_life_percent();
       if (!std::isnan(pct)) this->filter_life_sensor_->publish_state(pct);
+    }
+  }
+
+  // Publish NAN (unknown) on every native sensor that currently shows a value.
+  void publish_unknown_() {
+    for (sensor::Sensor *s : {this->wall_temp_sensor_, this->wall_humidity_sensor_, this->erv_temp_sensor_,
+                              this->supply_cfm_sensor_, this->exhaust_cfm_sensor_, this->filter_days_sensor_,
+                              this->filter_life_sensor_}) {
+      if (s != nullptr && !std::isnan(s->state)) s->publish_state(NAN);
     }
   }
 

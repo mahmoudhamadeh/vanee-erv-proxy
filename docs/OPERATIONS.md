@@ -42,6 +42,9 @@
 | `No ack for a write frame` / `Write dropped` | ERV did not ACK | Occasional is fine; frequent means Bus A noise |
 | `ERV kept 0x…` | ERV rejected or overrode a value | Value out of range or a mode that ignores it |
 | HA entities unavailable, uptime still counting | Wi-Fi or API drop | Check Wi-Fi signal (below -70 dBm is marginal) |
+| HA shows the ERV device as needing attention after an update | API encryption key changed | Reconfigure the ESPHome entry and enter the key from `secrets.yaml` |
+| ESP unreachable on the network | It cannot join Wi-Fi | Connect to the `VanEE ERV Proxy Fallback` access point; the ESP is at 192.168.4.1 |
+| Telemetry shows unknown | Proxy off the buses (bypass, update, fault) | Expected; values return when the link is back |
 | HA entities unavailable, uptime reset | ESP restarted | Check the reset reason in the logs |
 | Nest in charge does nothing | Behaviour is "Just a sensor", Turbo active, defrost hold, or manual override | Check the `nest` log lines |
 | Speed slider snaps back | Mode is SMART, Away, Turbo or Standby | Expected; the ERV picks the speed there |

@@ -49,6 +49,9 @@ esp32:
   framework:
     type: esp-idf
 
+debug:
+  update_interval: 60s
+
 logger:
   level: INFO
   logs:
@@ -63,9 +66,18 @@ wifi:
   # Default is a reboot after 15 min without Wi-Fi. A reboot drops the relays and forgets the
   # outdoor estimate, and the Nest logic runs fine without Wi-Fi, so: never.
   reboot_timeout: 0s
+  # If the ESP cannot join the network it also opens its own access point, so it can still be reached
+  # (API and OTA at 192.168.4.1). The proxy keeps running meanwhile. No captive portal or web server.
+  ap:
+    ssid: "VanEE ERV Proxy Fallback"
+    password: !secret VanEE_fallback_password
 
 ota:
   - platform: esphome
+    # Updates are encrypted with the API key once the device runs a firmware that offers encryption.
+    # Migration (ESPHome 2026.9+): install once with the API key below and this line commented out,
+    # check the log shows "Encryption: offered, plaintext accepted", then uncomment it and install again.
+    # encryption:
     on_begin:
       # The loop stalls during OTA; hand the screen straight to the ERV so nothing errors out.
       - globals.set:
@@ -81,6 +93,9 @@ ota:
 api:
   # Same for Home Assistant being away (default: reboot after 15 min without a client).
   reboot_timeout: 0s
+  # Noise encryption for the Home Assistant link (and for OTA, see above).
+  encryption:
+    key: !secret VanEE_api_key
 
 external_components:
   - source:
@@ -106,20 +121,21 @@ broan_erv_proxy:
   id: erv_proxy
   uart_erv: bus_a_erv
   uart_wall: bus_b_wall
-  # The component reads these every 10 s; "delta" only passes a value that actually moved.
+  # The component reads these every 10 s. "delta" passes a value only when it moved by at least that
+  # much, which keeps the recorder small: airflow by 1 CFM, intake temperature by 0.2 C.
   supply_cfm:
     name: "ERV Supply Airflow"
     id: erv_supply_cfm
     icon: "mdi:fan-chevron-up"
     filters:
-      - delta: 0.05
+      - delta: 1.0
 
   exhaust_cfm:
     name: "ERV Exhaust Airflow"
     id: erv_exhaust_cfm
     icon: "mdi:fan-chevron-down"
     filters:
-      - delta: 0.05
+      - delta: 1.0
 
   erv_temperature:
     name: "ERV Intake Temperature"
@@ -127,7 +143,7 @@ broan_erv_proxy:
     icon: "mdi:thermometer-chevron-down"
     filters:
       - offset: -3.1
-      - delta: 0.05
+      - delta: 0.2
 
   wall_temperature:
     name: "Room Temperature"
@@ -170,6 +186,52 @@ sensor:
     id: erv_proxy_wifi_signal
     update_interval: 60s
     entity_category: ""
+
+  # ESP internals (Diagnostic card): free heap, largest free block, longest loop time.
+  - platform: debug
+    free:
+      name: "ERV Proxy Free Heap"
+    block:
+      name: "ERV Proxy Largest Free Block"
+    loop_time:
+      name: "ERV Proxy Loop Time"
+
+  # Bus health counters since boot (Diagnostic card). Any of them climbing on a healthy unit is worth a look.
+  - platform: template
+    name: "ERV Bus A Checksum Errors"
+    lambda: 'return (float) id(erv_proxy).bus_a_checksum_errors();'
+    update_interval: 60s
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+  - platform: template
+    name: "ERV Bus B Checksum Errors"
+    lambda: 'return (float) id(erv_proxy).bus_b_checksum_errors();'
+    update_interval: 60s
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+  - platform: template
+    name: "ERV Write Retries"
+    lambda: 'return (float) id(erv_proxy).write_retries();'
+    update_interval: 60s
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+  - platform: template
+    name: "ERV Writes Dropped"
+    lambda: 'return (float) id(erv_proxy).writes_dropped();'
+    update_interval: 60s
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
+  - platform: template
+    name: "ERV Screen Cache Misses"
+    lambda: 'return (float) id(erv_proxy).screen_cache_misses();'
+    update_interval: 60s
+    accuracy_decimals: 0
+    state_class: total_increasing
+    entity_category: diagnostic
 
 select:
   - platform: template
@@ -458,6 +520,11 @@ binary_sensor:
           edge: false
 
 text_sensor:
+  # Why the ESP last restarted (Diagnostic card).
+  - platform: debug
+    reset_reason:
+      name: "ERV Proxy Reset Reason"
+
   # What the ERV is doing right now: following the selected mode, or an automatic state.
   - platform: template
     name: "ERV Status"

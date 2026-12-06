@@ -152,6 +152,9 @@ for 9-10 minutes.
 | ERV Filter Remaining (days) | `0x0830` / 86,400 | `from_erv` |
 | ERV Filter Life (%) | `0x0830` / `0x0930` | both `from_erv`, interval > 0 |
 
+When the link goes down, every sensor that shows a value is published as NAN (unknown in HA); values
+come back as the ERV and the screen report again.
+
 Calibration offsets are applied in YAML: -2.1 °C on room temperature (screen self-heating) and -3.1 °C on
 intake temperature (duct collar heat gain).
 
@@ -172,4 +175,5 @@ volume flow rate in ft³/min, duration in days, filter life %).
 | `write_mode_from_ha()`, `write_fan_speed_from_ha()`, `write_intermittent_minutes_from_ha()`, `write_humidity_setpoint_from_ha()`, `write_humidity_mode_from_ha()`, `write_turbo_timeout_hours_from_ha()`, `reset_filter_timer_from_ha()` | Commands |
 | `quiesce_for_disconnect()`, `set_link_active()`, `is_link_active()` | Relay link |
 | `erv_comm_fault()`, `erv_comm_ok()` | Watchdog inputs |
+| `bus_a_checksum_errors()`, `bus_b_checksum_errors()`, `write_retries()`, `writes_dropped()`, `screen_cache_misses()` | Health counters since boot, for diagnostic sensors |
 | `dump_status()` | Non-blocking register dump, 4 registers per loop |

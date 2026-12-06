@@ -12,14 +12,14 @@ Planned improvements, grouped by what they touch.
 - [x] A seed snapshot from the V150H75NS + VTTOUCHW
 - [ ] Print long values in full in the register dump, so the fault log `0x0AF0` can be included in snapshots
 
-## Security and data hygiene (one OTA flash)
+## Security and data hygiene
 
-- [ ] API encryption key and OTA password in the device YAML
-- [ ] Coarser telemetry filters (`delta` 0.2 °C and 1 CFM plus a 60 s heartbeat), or recorder exclusions
-- [ ] `debug:` component for free heap, loop time and reset reason
-- [ ] Diagnostic sensors from the existing counters: checksum errors, write retries and drops, cache
-      misses, token-accept time
-- [ ] Publish telemetry as unknown while the link is down, so frozen values are not mistaken for live ones
+- [x] API encryption, encrypted OTA (two-step migration), fallback access point
+- [x] Coarser telemetry filters: airflow `delta` 1 CFM, intake temperature 0.2 °C
+- [x] `debug:` component: free heap, largest free block, loop time, reset reason
+- [x] Diagnostic sensors from the bus counters: checksum errors, write retries and drops, screen cache misses
+- [x] Telemetry shown as unknown while the proxy is off the buses
+- [ ] Token-accept time as a sensor (the counter resets every 15 s today)
 
 ## Home Assistant
 

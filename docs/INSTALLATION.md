@@ -24,27 +24,30 @@ minutes the wiring is open.
    ```
 
    Or keep the YAML's `external_components` pointing at this repository (see the README).
-4. Fill `secrets.yaml`. Add an API encryption key and an OTA password (see below).
+4. Fill `secrets.yaml` from `esphome/secrets.example.yaml` (see [Security](#security)).
 5. Flash over USB the first time: `esphome run broan-erv-proxy.yaml`.
 
-### Securing the node (recommended)
+### Security
 
-The device YAML ships without API encryption or an OTA password. Add both before deploying:
+The device YAML uses:
 
-```yaml
-api:
-  reboot_timeout: 0s
-  encryption:
-    key: !secret erv_api_key
+| Feature | Secret in `secrets.yaml` |
+| --- | --- |
+| Noise encryption on the Home Assistant API | `VanEE_api_key` (32 random bytes, base64: `openssl rand -base64 32`) |
+| Fallback access point if the ESP cannot join Wi-Fi (API and OTA at 192.168.4.1, no web server) | `VanEE_fallback_password` |
+| Encrypted OTA updates with the same API key (ESPHome 2026.9 and later) | none |
 
-ota:
-  - platform: esphome
-    password: !secret erv_ota_password
-    # keep the existing on_begin / on_error / on_abort handlers
-```
+Encrypted OTA needs two installs on a node whose running firmware has no API key yet:
 
-Generate the key with the ESPHome dashboard or `openssl rand -base64 32`. ESPHome 2026.9 and later
-encrypt OTA; follow the release notes if you migrate a node that already has a plaintext OTA password.
+1. Install with `encryption:` under `ota:` still commented out. The log should show
+   `Encryption: offered, plaintext accepted`.
+2. Uncomment `encryption:` under `ota:` and install again. The log should show `Encryption: required`.
+
+A brand-new node flashed over USB can have both enabled in the first install. OTA encryption and an OTA
+`password:` cannot be combined, so the YAML uses no OTA password.
+
+After the first install with the key, Home Assistant asks for it: Settings → Devices & services →
+ESPHome → the ERV entry → **Reconfigure**, then paste the same key.
 
 ## 3. Install at the ERV
 

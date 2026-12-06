@@ -23,6 +23,8 @@ int main() {
     r.set_bypass(true);
     CHECK(!r.relays && !r.p.is_link_active(), "bypass ON: relays off, proxy off the buses");
     CHECK(log_count("Buses quiet after", w0) == 1, "...after waiting for a gap between frames");
+    CHECK(std::isnan(r.s_erv_t.state) && std::isnan(r.s_sup.state) && std::isnan(r.s_exh.state),
+          "bypass ON: ERV telemetry shows unknown instead of frozen values");
     const uint32_t n0 = r.scr.reads_answered;
     r.erv.regs[0x0020] = {LOW}; r.erv.regs[0x0120] = {LOW};      // the screen user changes mode meanwhile
     r.run(5 * S);
@@ -39,6 +41,8 @@ int main() {
     CHECK(r.p.get_selected_mode_byte() == LOW && r.scr.seen[0x0020][0] == LOW,
           "after the bypass the proxy re-reads the ERV: the screen's change (LOW) is kept, not overwritten");
     CHECK(r.erv.mode() == LOW, "...and nothing stale was written to the ERV");
+    r.run(11 * S);
+    CHECK(!std::isnan(r.s_erv_t.state) && !std::isnan(r.s_sup.state), "after the bypass, ERV telemetry comes back");
   }
 
   section("Dead ERV: fail-safe and recovery");

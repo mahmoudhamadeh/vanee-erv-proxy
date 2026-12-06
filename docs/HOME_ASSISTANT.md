@@ -40,6 +40,21 @@ optional package wraps its controls into a single `fan.erv` for Google Home.
 | ERV Proxy Uptime | s | Drops to 0 on an ESP restart |
 | ERV Proxy WiFi Signal | dBm | |
 
+### Diagnostics
+
+On the device's Diagnostic card, updated every 60 s.
+
+| Entity | Meaning |
+| --- | --- |
+| ERV Proxy Free Heap, ERV Proxy Largest Free Block | ESP memory. A steady fall over days points to a leak |
+| ERV Proxy Loop Time | Longest main-loop pass. Long passes delay the bus engines |
+| ERV Proxy Reset Reason | Why the ESP last restarted |
+| ERV Bus A Checksum Errors, ERV Bus B Checksum Errors | Corrupt frames since boot on each bus |
+| ERV Write Retries, ERV Writes Dropped | Write frames resent for lack of an ACK, and commands given up on |
+| ERV Screen Cache Misses | Screen reads of registers the cache did not hold yet |
+
+On a healthy unit the bus counters stay at or near 0.
+
 ### Configuration
 
 | Entity | Type | Notes |
@@ -123,6 +138,8 @@ Not part of the package yet (see [Roadmap](ROADMAP.md)):
 
 ## Recorder
 
-Airflow and intake temperature change on almost every 10 s sample, so with the default filters they can
-write well over 10,000 recorder rows a day. If that matters, exclude them from the recorder or raise the `delta`
-filters in the device YAML.
+The device YAML passes airflow only when it moves by 1 CFM and intake temperature when it moves by
+0.2 °C, which keeps the recorder small. Finer filters (for example 0.05) record almost every 10 s sample.
+
+Telemetry shows **unknown** while the proxy is off the buses (bypass, update, communication fault), so
+history has a gap there instead of a frozen value.
