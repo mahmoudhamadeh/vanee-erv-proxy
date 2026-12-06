@@ -14,7 +14,7 @@ V150H75NS and VTTOUCHW by reading the full logs.
 | ESPHome host build + HA | Native host build on a virtual serial port, HA 2026.2 with 1.2 s delayed stand-ins | 18 host checks (no seed leaks, retries, 5 s fault, 1 min retry); 41 package checks (Matter "on + speed" in every mode); `esphome config` clean |
 | Seed check | All 61 seeds against the live ERV | 0 differences |
 
-## Production history (25 Nov - 5 Dec 2026, from the HA recorder)
+## Production history (first 10 days, from the HA recorder)
 
 | Measure | Value |
 | --- | --- |

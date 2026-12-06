@@ -1,20 +1,11 @@
-# VanEE ERV proxy, custom PCB (rev 2.0, XIAO ESP32-C6)
+# VanEE ERV proxy, custom PCB (XIAO ESP32-C6)
 
-Rev 2 of the through-hole proxy board, sized to sit on the four standoffs of `wall_base_print_ready_v2.scad`.
+Through-hole proxy board, sized to sit on the four standoffs of the wall base in [`enclosure/`](enclosure).
 
 - **Board:** 65.0 × 64.2 mm, 2 layers, rounded corners (2.5 mm).
 - **Holes:** 4 × 3.2 mm, on a 58.0 mm square that matches the standoff centres (X/Y = 4 and 62 mm in the SCAD).
 - **Parts:** 48, all through-hole.
 - **Checks:** fully routed with ground pour on both sides. DRC: 0 violations, 0 unconnected. The schematic and PCB netlists match.
-
-## What changed from rev 1
-
-| Rev 1 | Rev 2 |
-| --- | --- |
-| XIAO ESP32-C5 on two female sockets, external FPC antenna | XIAO ESP32-C6, soldered straight to the board on its male headers. Uses the C6's on-board ceramic antenna. |
-| U4 and C4 under the XIAO | Nothing under the XIAO. U4/C4 moved to the Bus B area on the right. |
-| 54 × 57 mm, generic hole positions | 65 × 64.2 mm, holes on the wall-base standoffs |
-| No indicators | D3 green **PWR** LED and D4 yellow **BYPASS** LED, with a second transistor (Q2) |
 
 **XIAO position:**
 - The antenna end is at the top edge, which is the arrow side of the wall base.

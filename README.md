@@ -32,10 +32,10 @@ flowchart LR
 
 ## Status
 
-In daily production use since November 2026 on one VanEE V150H75NS with a VTTOUCHW screen, ESPHome
+In daily production use on one VanEE V150H75NS with a VTTOUCHW screen, ESPHome
 2026.11.2 (ESP-IDF) and Home Assistant 2026.12. In the first 10 days of recorder history the ERV never
 reported "No ERV communication", and Nest-driven ventilation ran ~29 call cycles a day as designed.
-Other models are untested; see [Compatibility](#compatibility).
+The alternative custom-PCB build is designed but not yet built. Other models are untested; see [Compatibility](#compatibility).
 
 ## Features
 
@@ -71,8 +71,7 @@ Other models are untested; see [Compatibility](#compatibility).
 | Document | Contents |
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | How the proxy works end to end, state machines, cache lifecycle, link up/down |
-| [Hardware](docs/HARDWARE.md) | Bill of materials, pinout, wiring, relay fail-safe, Nest input, power |
-| [Custom PCB (ESP32-C6)](docs/HARDWARE_PCB_C6.md) | Alternative single-board build for permanent installs, with design review |
+| [Hardware](docs/HARDWARE.md) | Main build (M5Stack) and alternative build (custom ESP32-C6 PCB and enclosure): BOMs, pinouts, wiring, fail-safe, Nest input, power |
 | [Protocol](docs/PROTOCOL.md) | Broan RS-485 frame format, token passing, register map, mode bytes, write sequences |
 | [Firmware](docs/FIRMWARE.md) | Component internals: poll priority, WriteGroup, WriteGuard, seeds, watchdog, Nest controller |
 | [Home Assistant](docs/HOME_ASSISTANT.md) | Entities, ERV Status logic, `fan.erv` package, Google Home bridge options |
