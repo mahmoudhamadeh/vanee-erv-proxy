@@ -18,6 +18,8 @@
 
 #include "erv_comm_watchdog.h"
 #include "nest_vent_controller.h"
+#include "rx_fifo.h"
+#include "erv_entities.h"
 
 namespace esphome {
 namespace broan_erv_proxy {
@@ -66,6 +68,23 @@ class BroanErvProxy : public Component {
   void set_exhaust_cfm_sensor(sensor::Sensor *s) { this->exhaust_cfm_sensor_ = s; }
   void set_filter_days_sensor(sensor::Sensor *s) { this->filter_days_sensor_ = s; }
   void set_filter_life_sensor(sensor::Sensor *s) { this->filter_life_sensor_ = s; }
+
+  // Native controls (optional). The proxy publishes the ERV's values to them when they change and
+  // receives the user's choices through on_control_().
+  void set_mode_select(ErvSelect *s) { this->mode_select_ = s; }
+  void set_humidity_control_select(ErvSelect *s) { this->humidity_control_select_ = s; }
+  void set_fan_speed_number(ErvNumber *n) { this->fan_speed_number_ = n; }
+  void set_intermittent_minutes_number(ErvNumber *n) { this->intermittent_minutes_number_ = n; }
+  void set_humidity_setpoint_number(ErvNumber *n) { this->humidity_setpoint_number_ = n; }
+  void set_turbo_hours_number(ErvNumber *n) { this->turbo_hours_number_ = n; }
+
+  // Called by ErvSelect / ErvNumber when the user changes a value in HA.
+  void on_select_control(ErvControl what, const std::string &option);
+  void on_number_control(ErvControl what, float value);
+
+  // Mode options in the order the select shows them, and their mode bytes.
+  static const char *mode_option(uint8_t mode_byte);
+  static uint8_t mode_byte_for(const std::string &option);
 
   void setup() override;
 
@@ -209,6 +228,22 @@ class BroanErvProxy : public Component {
   sensor::Sensor *filter_days_sensor_{nullptr};
   sensor::Sensor *filter_life_sensor_{nullptr};
 
+  ErvSelect *mode_select_{nullptr};
+  ErvSelect *humidity_control_select_{nullptr};
+  ErvNumber *fan_speed_number_{nullptr};
+  ErvNumber *intermittent_minutes_number_{nullptr};
+  ErvNumber *humidity_setpoint_number_{nullptr};
+  ErvNumber *turbo_hours_number_{nullptr};
+  // Last values published to the controls (so only changes go out).
+  std::string pub_mode_, pub_humidity_control_;
+  float pub_fan_speed_{NAN}, pub_int_minutes_{NAN}, pub_hum_setpoint_{NAN}, pub_turbo_hours_{NAN};
+  uint32_t last_controls_pub_ms_{0};
+  // Mode and fan-speed commands wait 400 ms, so a dragged slider or quick re-selection sends only the last.
+  uint8_t pending_mode_{0};
+  uint8_t pending_fan_speed_{0};
+  uint32_t pending_since_ms_{0};
+  uint32_t fan_speed_snap_back_ms_{0};   // when to republish the real speed after a refused change
+
   std::map<uint16_t, RegisterRecord> regs_;
   std::deque<WriteGroup> bus_a_write_queue_;
   WriteGroup building_;            // command being collected (see GroupScope)
@@ -259,7 +294,7 @@ class BroanErvProxy : public Component {
   uint32_t link_up_ms_{0};
   uint32_t link_up_cycles_{0};   // Bus A cycle count at link up       // when the relays last connected (fragment caught then is expected)      // off until YAML switches the relays on (set_link_active(true))
   bool resync_pending_{false};   // next sweep follows a bypass: re-read non-polled registers too
-  std::vector<uint8_t> rx_buf_a_;
+  RxFifo rx_buf_a_;
   std::vector<uint8_t> pending_tx_a_;
   std::deque<SentFrameRecord> recent_tx_a_;
   uint32_t last_rx_a_ms_{0};
@@ -305,7 +340,7 @@ class BroanErvProxy : public Component {
   std::vector<uint16_t> bus_b_held_read_keys_;
   uint8_t bus_b_held_sender_{0x12};
   uint32_t bus_b_hold_start_ms_{0};
-  std::vector<uint8_t> rx_buf_b_;
+  RxFifo rx_buf_b_;
   std::vector<uint8_t> pending_tx_b_;
   std::deque<SentFrameRecord> recent_tx_b_;
   uint32_t last_rx_b_ms_{0};
@@ -316,7 +351,7 @@ class BroanErvProxy : public Component {
   uint16_t dump_next_key_{0};
   uint32_t last_sensor_pub_ms_{0};
 
-  static void drain_uart_(uart::UARTComponent *u, std::vector<uint8_t> &buf, uint32_t &last_ms, uint32_t &byte_counter, uint32_t now);
+  static void drain_uart_(uart::UARTComponent *u, RxFifo &buf, uint32_t &last_ms, uint32_t &byte_counter, uint32_t now);
 
   static std::string format_hex_(const uint8_t *data, size_t len);
 
@@ -427,6 +462,7 @@ class BroanErvProxy : public Component {
   uint32_t get_u32_reg_(uint16_t key, uint32_t fallback = 0) const;
 
   void publish_sensors_();
+  void controls_tick_(uint32_t now);
 
   // Publish NAN (unknown) on every native sensor that currently shows a value.
   void publish_unknown_();

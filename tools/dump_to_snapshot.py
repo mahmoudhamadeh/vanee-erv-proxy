@@ -11,12 +11,12 @@ so the result can seed erv_emulator.py or be compared with `broan_sniff.py diff`
 
 The log prints at most 12 bytes per value. Longer values (the 120-byte fault log 0x0AF0 and the 30-byte
 profile string 0x0BF0) end in "...". For those the script uses the component's built-in starting values
-(seed_defaults_() in broan_erv_proxy.h) when the first 12 bytes match, and leaves the register out
+(seed_defaults_() in the component) when the first 12 bytes match, and leaves the register out
 otherwise. Registers marked "ERV:SEED" were never read from the ERV and are left out unless
 --include-seeds is given.
 
     python dump_to_snapshot.py esp_log.txt --out v150h75ns-vttouchw
-    python dump_to_snapshot.py esp_log.txt --out v150h75ns-vttouchw --header ../components/broan_erv_proxy/broan_erv_proxy.h
+    python dump_to_snapshot.py esp_log.txt --out v150h75ns-vttouchw --header ../components/broan_erv_proxy
 """
 
 from __future__ import annotations
@@ -35,15 +35,16 @@ DUMP_RE = re.compile(
 SEED_RE = re.compile(r"seed_reg_\(0x([0-9A-Fa-f]{4}),\s*\{([^}]*)\}\)", re.S)
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 
-DEFAULT_HEADER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "components", "broan_erv_proxy",
-                              "broan_erv_proxy.h")
+DEFAULT_HEADER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "components", "broan_erv_proxy")
 
 
 def load_header_seeds(path: str) -> dict[str, bytes]:
-    """Built-in starting values from seed_defaults_() in the component header."""
+    """Built-in starting values from seed_defaults_() in the component (a source file or its folder)."""
     if not path or not os.path.exists(path):
         return {}
-    text = open(path, encoding="utf-8").read()
+    files = [path] if os.path.isfile(path) else [
+        os.path.join(path, f) for f in sorted(os.listdir(path)) if f.endswith((".h", ".cpp"))]
+    text = "".join(open(f, encoding="utf-8").read() for f in files)
     seeds = {}
     for key, body in SEED_RE.findall(text):
         vals = [int(v, 16) for v in re.findall(r"0x([0-9A-Fa-f]{2})", body)]
@@ -86,7 +87,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("log", help="saved ESPHome log containing a PROXY REGISTER DUMP")
     ap.add_argument("--out", required=True, help="write NAME.snapshot.json")
-    ap.add_argument("--header", default=DEFAULT_HEADER, help="component header with seed_defaults_() (default: the repo's)")
+    ap.add_argument("--header", default=DEFAULT_HEADER, help="component source file or folder with seed_defaults_() (default: the repo's)")
     ap.add_argument("--include-seeds", action="store_true", help="also keep registers never read from the ERV")
     args = ap.parse_args()
 

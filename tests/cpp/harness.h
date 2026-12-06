@@ -161,7 +161,7 @@ struct FakeErv {
   std::vector<std::tuple<uint32_t, uint16_t, std::vector<uint8_t>>> applies;
 
   FakeErv() {
-    // A plausible V150H75NS in Standby (values from the user's logs where known)
+    // A plausible V150H75NS in Standby (values from the reference unit where known)
     regs[0x0020] = {0x01}; regs[0x0120] = {0x01}; regs[0x0220] = {0x01}; regs[0x0720] = {0x00};
     regs[0x0620] = {0x00}; regs[0x0820] = {0x00};
     regs[0x0022] = {0x00, 0x00, 0x00, 0x00}; regs[0x0122] = {0x00, 0x00, 0x00, 0x00};

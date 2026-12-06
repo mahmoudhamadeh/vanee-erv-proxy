@@ -1,6 +1,6 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.components import uart, sensor
+from esphome.components import number, select, sensor, uart
 from esphome.const import (
     CONF_ID,
     DEVICE_CLASS_DURATION,
@@ -13,7 +13,7 @@ from esphome.const import (
 )
 
 DEPENDENCIES = ["uart"]
-AUTO_LOAD = ["sensor"]
+AUTO_LOAD = ["sensor", "select", "number"]
 
 UNIT_CUBIC_FEET_PER_MINUTE = "ft³/min"
 
@@ -28,8 +28,45 @@ CONF_EXHAUST_CFM = "exhaust_cfm"
 CONF_FILTER_REMAINING_DAYS = "filter_remaining_days"
 CONF_FILTER_LIFE = "filter_life"
 
+CONF_MODE_SELECT = "mode_select"
+CONF_HUMIDITY_CONTROL = "humidity_control"
+CONF_FAN_SPEED = "fan_speed"
+CONF_INTERMITTENT_MINUTES = "intermittent_minutes"
+CONF_HUMIDITY_SETPOINT = "humidity_setpoint"
+CONF_TURBO_HOURS = "turbo_hours"
+
+# Same order and names as the select options the ERV's modes map to (see MODE_OPTIONS in the C++).
+MODE_OPTIONS = [
+    "Standby (OFF)",
+    "Intermittent (Timer)",
+    "Continuous (LOW)",
+    "Continuous (MED)",
+    "Continuous (HIGH)",
+    "Turbo / Override",
+    "SMART / Auto",
+    "Away",
+]
+HUMIDITY_OPTIONS = ["Off", "Dehumidify", "Humidistat"]
+
 broan_proxy_ns = cg.esphome_ns.namespace("broan_erv_proxy")
 BroanErvProxy = broan_proxy_ns.class_("BroanErvProxy", cg.Component)
+ErvSelect = broan_proxy_ns.class_("ErvSelect", select.Select)
+ErvNumber = broan_proxy_ns.class_("ErvNumber", number.Number)
+ErvControl = broan_proxy_ns.enum("ErvControl", is_class=True)
+
+# config key -> (ErvControl value, min, max, step) for the numbers
+NUMBERS = {
+    CONF_FAN_SPEED: ("FAN_SPEED", 1, 3, 1),
+    CONF_INTERMITTENT_MINUTES: ("INTERMITTENT_MINUTES", 10, 55, 1),
+    CONF_HUMIDITY_SETPOINT: ("HUMIDITY_SETPOINT", 20, 60, 1),
+    CONF_TURBO_HOURS: ("TURBO_HOURS", 1, 4, 1),
+}
+NUMBER_SETTERS = {
+    CONF_FAN_SPEED: "set_fan_speed_number",
+    CONF_INTERMITTENT_MINUTES: "set_intermittent_minutes_number",
+    CONF_HUMIDITY_SETPOINT: "set_humidity_setpoint_number",
+    CONF_TURBO_HOURS: "set_turbo_hours_number",
+}
 
 CONFIG_SCHEMA = cv.Schema(
     {
@@ -77,6 +114,14 @@ CONFIG_SCHEMA = cv.Schema(
             accuracy_decimals=0,
             state_class=STATE_CLASS_MEASUREMENT,
         ),
+        cv.Optional(CONF_MODE_SELECT): select.select_schema(ErvSelect, icon="mdi:hvac"),
+        cv.Optional(CONF_HUMIDITY_CONTROL): select.select_schema(ErvSelect, icon="mdi:water-percent-alert"),
+        cv.Optional(CONF_FAN_SPEED): number.number_schema(ErvNumber, icon="mdi:fan"),
+        cv.Optional(CONF_INTERMITTENT_MINUTES): number.number_schema(ErvNumber, unit_of_measurement="min/hr"),
+        cv.Optional(CONF_HUMIDITY_SETPOINT): number.number_schema(ErvNumber, unit_of_measurement=UNIT_PERCENT),
+        cv.Optional(CONF_TURBO_HOURS): number.number_schema(
+            ErvNumber, icon="mdi:timer-outline", unit_of_measurement="h"
+        ),
     }
 ).extend(cv.COMPONENT_SCHEMA)
 
@@ -117,3 +162,19 @@ async def to_code(config):
     if CONF_FILTER_LIFE in config:
         sens = await sensor.new_sensor(config[CONF_FILTER_LIFE])
         cg.add(var.set_filter_life_sensor(sens))
+
+    if CONF_MODE_SELECT in config:
+        sel = await select.new_select(config[CONF_MODE_SELECT], options=MODE_OPTIONS)
+        cg.add(sel.set_parent(var, ErvControl.MODE))
+        cg.add(var.set_mode_select(sel))
+
+    if CONF_HUMIDITY_CONTROL in config:
+        sel = await select.new_select(config[CONF_HUMIDITY_CONTROL], options=HUMIDITY_OPTIONS)
+        cg.add(sel.set_parent(var, ErvControl.HUMIDITY_CONTROL))
+        cg.add(var.set_humidity_control_select(sel))
+
+    for key, (what, lo, hi, step) in NUMBERS.items():
+        if key in config:
+            num = await number.new_number(config[key], min_value=lo, max_value=hi, step=step)
+            cg.add(num.set_parent(var, getattr(ErvControl, what)))
+            cg.add(getattr(var, NUMBER_SETTERS[key])(num))

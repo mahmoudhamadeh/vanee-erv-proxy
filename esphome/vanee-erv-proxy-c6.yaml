@@ -34,7 +34,7 @@ globals:
     type: esphome::broan_erv_proxy::NestVentController
     restore_value: false
 
-  # ERV communication watchdog (rules in ErvCommWatchdog, broan_erv_proxy.h).
+  # ERV communication watchdog (rules in ErvCommWatchdog, erv_comm_watchdog.h).
   - id: comm_wd
     type: esphome::broan_erv_proxy::ErvCommWatchdog
     restore_value: false
@@ -189,6 +189,33 @@ broan_erv_proxy:
     filters:
       - delta: 0.5
 
+  # Controls. The component publishes the ERV's values when they change and sends your changes in the
+  # same multi-register sequences the wall screen uses. Nothing shows until the ERV has reported it.
+  # Operating mode: only the modes you can pick on the screen; automatic states (starting up,
+  # dehumidifying, humidistat hold) show in "ERV Status". A new mode is sent 400 ms after the last pick.
+  mode_select:
+    name: "ERV Operating Mode"
+    id: erv_mode_select
+  # The screen's Humidity Control page: Off, Dehumidify (0x0F22) or Humidistat (0x1022).
+  humidity_control:
+    name: "ERV Humidity Control"
+    id: erv_humidity_control
+  # 1 = Low, 2 = Med, 3 = High. Works in Intermittent and Continuous; in SMART, Away, Turbo and Standby the
+  # ERV picks the speed, so a change is ignored and the slider snaps back. Sent 400 ms after the last move.
+  fan_speed:
+    name: "ERV Fan Speed"
+    id: erv_fan_speed_slider
+    mode: slider
+  intermittent_minutes:
+    name: "ERV Intermittent Mins Per Hour"
+    id: erv_int_minutes
+  humidity_setpoint:
+    name: "ERV Humidity Setpoint"
+    id: erv_hum_setpoint
+  turbo_hours:
+    name: "ERV Turbo Override Duration"
+    id: erv_turbo_hours
+
 # Health of the ESP itself. They show whether a gap in Home Assistant was the ESP restarting
 # (uptime drops back to 0) or Wi-Fi trouble (signal dips, uptime keeps counting).
 # entity_category "" keeps them out of the Diagnostic card, which this device doesn't use.
@@ -262,90 +289,10 @@ sensor:
     entity_category: diagnostic
 
 select:
-  - platform: template
-    name: "ERV Operating Mode"
-    id: erv_mode_select
-    icon: "mdi:hvac"
-    options:
-      - "Standby (OFF)"
-      - "Intermittent (Timer)"
-      - "Continuous (LOW)"
-      - "Continuous (MED)"
-      - "Continuous (HIGH)"
-      - "Turbo / Override"
-      - "SMART / Auto"
-      - "Away"
-    lambda: |-
-      // Only the modes you can choose on the screen. Automatic states (starting up, dehumidifying,
-      // humidistat hold) are shown by "ERV Status"; here the selected mode stays visible.
-      // Nothing until the ERV has reported its mode: no built-in starting value ever reaches HA.
-      if (!id(erv_proxy).mode_known()) return {};
-      const char *opt;
-      switch (id(erv_proxy).get_selected_mode_byte()) {
-        case 0x01: opt = "Standby (OFF)"; break;
-        case 0x08: opt = "Intermittent (Timer)"; break;
-        case 0x09: opt = "Continuous (LOW)"; break;
-        case 0x0B: opt = "Continuous (MED)"; break;
-        case 0x0A: opt = "Continuous (HIGH)"; break;
-        case 0x0C: opt = "Turbo / Override"; break;
-        case 0x0F: opt = "Away"; break;
-        case 0x11: opt = "SMART / Auto"; break;
-        default:   return {};   // not known yet: keep the last shown option
-      }
-      if (id(erv_mode_select).current_option() == opt) return {};   // unchanged: don't republish
-      return std::string(opt);
-    update_interval: 1s
-    set_action:
-      - delay: 400ms
-      - lambda: |-
-          if (x == "Standby (OFF)") {
-            id(erv_proxy).write_mode_from_ha(0x01);
-          } else if (x == "Intermittent (Timer)") {
-            id(erv_proxy).write_mode_from_ha(0x08);
-          } else if (x == "Continuous (LOW)") {
-            id(erv_proxy).write_mode_from_ha(0x09);
-          } else if (x == "Continuous (MED)") {
-            id(erv_proxy).write_mode_from_ha(0x0B);
-          } else if (x == "Continuous (HIGH)") {
-            id(erv_proxy).write_mode_from_ha(0x0A);
-          } else if (x == "Turbo / Override") {
-            id(erv_proxy).write_mode_from_ha(0x0C);
-          } else if (x == "Away") {
-            id(erv_proxy).write_mode_from_ha(0x0F);
-          } else if (x == "SMART / Auto") {
-            id(erv_proxy).write_mode_from_ha(0x11);
-          }
-
-  # The screen's Humidity Control page: DEHUM. (0x0F22) or HUMIDISTAT (0x1022), or neither.
-  - platform: template
-    name: "ERV Humidity Control"
-    id: erv_humidity_control
-    icon: "mdi:water-percent-alert"
-    options:
-      - "Off"
-      - "Dehumidify"
-      - "Humidistat"
-    lambda: |-
-      if (!id(erv_proxy).has_erv_value(0x0F22) || !id(erv_proxy).has_erv_value(0x1022)) return {};
-      const char *opt;
-      switch (id(erv_proxy).get_humidity_mode()) {
-        case 1:  opt = "Dehumidify"; break;
-        case 2:  opt = "Humidistat"; break;
-        default: opt = "Off"; break;
-      }
-      if (id(erv_humidity_control).current_option() == opt) return {};
-      return std::string(opt);
-    update_interval: 5s
-    set_action:
-      - lambda: |-
-          if (x == "Dehumidify")      id(erv_proxy).write_humidity_mode_from_ha(1);
-          else if (x == "Humidistat") id(erv_proxy).write_humidity_mode_from_ha(2);
-          else                        id(erv_proxy).write_humidity_mode_from_ha(0);
-
   # What the Nest's ventilation call does. "Just a sensor in HA" only reports it.
   # "Nest in charge": while the Nest calls, Continuous at a speed set by the outdoor temperature
   # (>= 5 C HIGH, 5..-10 C MED, below -10 C LOW); Standby when it stops. Defrost is never cut short.
-  # (Logic: NestVentController in broan_erv_proxy.h.)
+  # (Logic: NestVentController in nest_vent_controller.h.)
   - platform: template
     name: "Nest Ventilation Behavior"
     id: nest_behavior
@@ -361,98 +308,6 @@ select:
       - script.execute:
           id: nest_apply
           edge: true
-
-number:
-  - platform: template
-    name: "ERV Intermittent Mins Per Hour"
-    id: erv_int_minutes
-    min_value: 10
-    max_value: 55
-    step: 1                      # the screen also uses values like 24 and 36 min/hr
-    unit_of_measurement: "min/hr"
-    lambda: |-
-      if (!id(erv_proxy).has_erv_value(0x0222)) return {};
-      const float v = (float) (id(erv_proxy).get_intermittent_seconds() / 60);
-      if (id(erv_int_minutes).has_state() && id(erv_int_minutes).state == v) return {};
-      return v;
-    update_interval: 10s
-    set_action:
-      - lambda: |-
-          id(erv_proxy).write_intermittent_minutes_from_ha((uint32_t) x);
-
-  - platform: template
-    name: "ERV Humidity Setpoint"
-    id: erv_hum_setpoint
-    min_value: 20
-    max_value: 60
-    step: 1
-    unit_of_measurement: "%"
-    lambda: |-
-      if (!id(erv_proxy).has_erv_value(0x0A22)) return {};
-      const float v = id(erv_proxy).get_humidity_setpoint();    // 0x0A22, float %RH
-      const float cur = id(erv_hum_setpoint).state;
-      if (id(erv_hum_setpoint).has_state() && (cur == v || (std::isnan(cur) && std::isnan(v)))) return {};
-      return v;
-    update_interval: 10s
-    set_action:
-      - lambda: |-
-          id(erv_proxy).write_humidity_setpoint_from_ha(x);
-
-  - platform: template
-    name: "ERV Turbo Override Duration"
-    id: erv_turbo_hours
-    icon: "mdi:timer-outline"
-    min_value: 1
-    max_value: 4
-    step: 1
-    unit_of_measurement: "h"
-    lambda: |-
-      if (!id(erv_proxy).has_erv_value(0x0022)) return {};
-      const float v = (float) id(erv_proxy).get_turbo_timeout_hours();
-      if (id(erv_turbo_hours).has_state() && id(erv_turbo_hours).state == v) return {};
-      return v;
-    update_interval: 10s
-    set_action:
-      - lambda: |-
-          id(erv_proxy).write_turbo_timeout_hours_from_ha((uint32_t) x);
-
-  - platform: template
-    name: "ERV Fan Speed"
-    id: erv_fan_speed_slider
-    icon: "mdi:fan"
-    min_value: 1
-    max_value: 3
-    step: 1
-    mode: slider
-    lambda: |-
-      if (!id(erv_proxy).mode_known()) return {};
-      // After the snap-back trick the state is NAN, which never equals v, so the real value goes out.
-      const float v = (float) id(erv_proxy).get_fan_speed_level();
-      if (id(erv_fan_speed_slider).has_state() && id(erv_fan_speed_slider).state == v) return {};
-      return v;
-    update_interval: 1s
-    set_action:
-      - delay: 400ms
-      - if:
-          condition:
-            lambda: 'return id(erv_proxy).fan_speed_adjustable();'
-          then:
-            # Intermittent / Continuous: apply and show the new speed right away.
-            - lambda: |-
-                id(erv_proxy).write_fan_speed_from_ha((uint8_t) x);
-                id(erv_fan_speed_slider).publish_state((float) id(erv_proxy).get_fan_speed_level());
-          else:
-            # SMART / Away / Turbo / OFF: the ERV picks the speed, so ignore the change and snap back.
-            # HA only redraws the slider when the state actually changes, and here it never left the
-            # real speed (e.g. 3 in Turbo). So briefly report "unknown", then the real speed again.
-            # The 300 ms gap keeps the two updates from being merged before they reach HA.
-            - logger.log:
-                level: WARN
-                format: "Fan speed is set by the ERV in this mode; ignoring %.0f"
-                args: ['x']
-            - lambda: 'id(erv_fan_speed_slider).publish_state(NAN);'
-            - delay: 300ms
-            - lambda: 'id(erv_fan_speed_slider).publish_state((float) id(erv_proxy).get_fan_speed_level());'
 
 button:
   - platform: template
@@ -675,7 +530,7 @@ script:
           then:
             - script.execute: link_up
 
-  # "Nest in charge" (rules in NestVentController, broan_erv_proxy.h).
+  # "Nest in charge" (rules in NestVentController, nest_vent_controller.h).
   # edge = true: a Nest call change, "Nest in charge" just selected, or the proxy back in the path
   # after boot / bypass -> act now. edge = false: the 10 s tick -> speed follow-up only.
   # Does nothing while "Just a sensor in HA" is selected. While the proxy is off the buses a call

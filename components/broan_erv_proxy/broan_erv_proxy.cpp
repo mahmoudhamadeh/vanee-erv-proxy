@@ -264,6 +264,7 @@ void BroanErvProxy::set_link_active(bool on) {
 }
 
 void BroanErvProxy::loop() {
+  this->controls_tick_(millis());
   const uint32_t now = millis();
   // If the loop itself was stalled (Wi-Fi reconnect, flash write), the ERV was not silent: we just
   // weren't listening. Restart the 5 s silence window instead of blaming the bus.
@@ -359,7 +360,7 @@ void BroanErvProxy::loop() {
   if (this->dump_active_) this->dump_some_registers_();
 }
 
-void BroanErvProxy::drain_uart_(uart::UARTComponent *u, std::vector<uint8_t> &buf, uint32_t &last_ms, uint32_t &byte_counter, uint32_t now) {
+void BroanErvProxy::drain_uart_(uart::UARTComponent *u, RxFifo &buf, uint32_t &last_ms, uint32_t &byte_counter, uint32_t now) {
   if (u == nullptr) return;
   while (u->available()) {
     uint8_t b;
@@ -518,7 +519,7 @@ void BroanErvProxy::drop_front_group_(const char *why) {
 void BroanErvProxy::process_rx_a_(uint32_t now) {
   while (this->rx_buf_a_.size() >= 7) {
     if (this->rx_buf_a_[0] != 0x01) {
-      this->rx_buf_a_.erase(this->rx_buf_a_.begin());
+      this->rx_buf_a_.drop_front(1);
       continue;
     }
     uint8_t target = this->rx_buf_a_[1];
@@ -527,7 +528,7 @@ void BroanErvProxy::process_rx_a_(uint32_t now) {
     uint8_t plen   = this->rx_buf_a_[4];
 
     if (proto != 0x01 || plen == 0 || target > 0x1F || sender > 0x1F) {
-      this->rx_buf_a_.erase(this->rx_buf_a_.begin());
+      this->rx_buf_a_.drop_front(1);
       continue;
     }
     size_t total_len = 5 + size_t(plen) + 2;
@@ -538,21 +539,21 @@ void BroanErvProxy::process_rx_a_(uint32_t now) {
     uint8_t eot          = this->rx_buf_a_[total_len - 1];
 
     if (eot != 0x04) {
-      this->rx_buf_a_.erase(this->rx_buf_a_.begin());
+      this->rx_buf_a_.drop_front(1);
       continue;
     }
     if (expected_chk != actual_chk) {
       this->bus_a_chk_err_++;
-      this->rx_buf_a_.erase(this->rx_buf_a_.begin());
+      this->rx_buf_a_.drop_front(1);
       continue;
     }
     if (match_and_consume_echo_(this->recent_tx_a_, this->rx_buf_a_.data(), total_len, now)) {
-      this->rx_buf_a_.erase(this->rx_buf_a_.begin(), this->rx_buf_a_.begin() + total_len);
+      this->rx_buf_a_.drop_front(total_len);
       continue;
     }
 
-    std::vector<uint8_t> payload(this->rx_buf_a_.begin() + 5, this->rx_buf_a_.begin() + 5 + plen);
-    this->rx_buf_a_.erase(this->rx_buf_a_.begin(), this->rx_buf_a_.begin() + total_len);
+    std::vector<uint8_t> payload(this->rx_buf_a_.data() + 5, this->rx_buf_a_.data() + 5 + plen);
+    this->rx_buf_a_.drop_front(total_len);
 
     if (sender == 0x10) {
       this->erv_ref_ms_ = now;      // the ERV is alive
@@ -864,7 +865,7 @@ void BroanErvProxy::run_bus_a_state_machine_(uint32_t now) {
 void BroanErvProxy::process_rx_b_(uint32_t now) {
   while (this->rx_buf_b_.size() >= 7) {
     if (this->rx_buf_b_[0] != 0x01) {
-      this->rx_buf_b_.erase(this->rx_buf_b_.begin());
+      this->rx_buf_b_.drop_front(1);
       continue;
     }
     uint8_t target = this->rx_buf_b_[1];
@@ -873,7 +874,7 @@ void BroanErvProxy::process_rx_b_(uint32_t now) {
     uint8_t plen   = this->rx_buf_b_[4];
 
     if (proto != 0x01 || plen == 0 || target > 0x1F || sender > 0x1F) {
-      this->rx_buf_b_.erase(this->rx_buf_b_.begin());
+      this->rx_buf_b_.drop_front(1);
       continue;
     }
     size_t total_len = 5 + size_t(plen) + 2;
@@ -884,22 +885,22 @@ void BroanErvProxy::process_rx_b_(uint32_t now) {
     uint8_t eot          = this->rx_buf_b_[total_len - 1];
 
     if (eot != 0x04) {
-      this->rx_buf_b_.erase(this->rx_buf_b_.begin());
+      this->rx_buf_b_.drop_front(1);
       continue;
     }
     if (expected_chk != actual_chk) {
       this->bus_b_chk_err_++;
-      this->rx_buf_b_.erase(this->rx_buf_b_.begin());
+      this->rx_buf_b_.drop_front(1);
       continue;
     }
     if (match_and_consume_echo_(this->recent_tx_b_, this->rx_buf_b_.data(), total_len, now)) {
-      this->rx_buf_b_.erase(this->rx_buf_b_.begin(), this->rx_buf_b_.begin() + total_len);
+      this->rx_buf_b_.drop_front(total_len);
       this->bus_b_echoes_++;
       continue;
     }
 
-    std::vector<uint8_t> payload(this->rx_buf_b_.begin() + 5, this->rx_buf_b_.begin() + 5 + plen);
-    this->rx_buf_b_.erase(this->rx_buf_b_.begin(), this->rx_buf_b_.begin() + total_len);
+    std::vector<uint8_t> payload(this->rx_buf_b_.data() + 5, this->rx_buf_b_.data() + 5 + plen);
+    this->rx_buf_b_.drop_front(total_len);
 
     if (target == 0x10) {
       // Until the cache holds fresh ERV values (boot, or right after a bypass while the screen may
@@ -1068,9 +1069,11 @@ void BroanErvProxy::run_bus_b_state_machine_(uint32_t now) {
           ESP_LOGI(TAG, "[Bus B] Cache ready %u ms after link up (%u ERV turns)",
                    (unsigned) (now - this->link_up_ms_), (unsigned) (this->bus_a_cycles_ - this->link_up_cycles_));
         } else {
-          ESP_LOGW(TAG, "[Bus B] Serving the screen after the 1.5 s fallback: sweep %s, %u one-off reads and "
-                        "%u urgent reads still pending, %u ERV turns since link up, Bus A state %d",
-                   "done", (unsigned) this->refresh_keys_.size(),
+          // Normal on a slow boot: every live register is fresh, only static one-off reads remain. The
+          // limit stays at 1.5 s so the screen is never left without an ERV for long.
+          ESP_LOGI(TAG, "[Bus B] Serving the screen after 1.5 s: live registers read, %u static one-off reads and "
+                        "%u urgent reads still finishing, %u ERV turns since link up, Bus A state %d",
+                   (unsigned) this->refresh_keys_.size(),
                    (unsigned) this->urgent_poll_keys_.size(),
                    (unsigned) (this->bus_a_cycles_ - this->link_up_cycles_), (int) this->bus_a_state_);
         }
@@ -1426,6 +1429,137 @@ void BroanErvProxy::dump_some_registers_() {
   } else {
     this->dump_next_key_ = it->first;
   }
+}
+
+// ---- Native controls ----
+
+void ErvSelect::control(const std::string &value) {
+  if (this->parent_ != nullptr) this->parent_->on_select_control(this->what_, value);
+}
+
+void ErvNumber::control(float value) {
+  if (this->parent_ != nullptr) this->parent_->on_number_control(this->what_, value);
+}
+
+namespace {
+struct ModeOption {
+  uint8_t byte;
+  const char *name;
+};
+// Only the modes a user can pick on the screen. Automatic states (starting up, dehumidifying,
+// humidistat hold) are shown by "ERV Status"; the select keeps showing the selected mode.
+const ModeOption MODE_OPTIONS[] = {
+    {0x01, "Standby (OFF)"},     {0x08, "Intermittent (Timer)"}, {0x09, "Continuous (LOW)"},
+    {0x0B, "Continuous (MED)"},  {0x0A, "Continuous (HIGH)"},    {0x0C, "Turbo / Override"},
+    {0x11, "SMART / Auto"},      {0x0F, "Away"},
+};
+const char *const HUMIDITY_OPTIONS[] = {"Off", "Dehumidify", "Humidistat"};
+}  // namespace
+
+const char *BroanErvProxy::mode_option(uint8_t mode_byte) {
+  for (const auto &o : MODE_OPTIONS)
+    if (o.byte == mode_byte) return o.name;
+  return nullptr;
+}
+
+uint8_t BroanErvProxy::mode_byte_for(const std::string &option) {
+  for (const auto &o : MODE_OPTIONS)
+    if (option == o.name) return o.byte;
+  return 0;
+}
+
+void BroanErvProxy::on_select_control(ErvControl what, const std::string &option) {
+  if (what == ErvControl::MODE) {
+    const uint8_t m = mode_byte_for(option);
+    if (m == 0) return;
+    this->pending_mode_ = m;   // sent after 400 ms, so only the last of several quick choices goes out
+    this->pending_since_ms_ = millis();
+  } else if (what == ErvControl::HUMIDITY_CONTROL) {
+    for (uint8_t i = 0; i < 3; i++)
+      if (option == HUMIDITY_OPTIONS[i]) this->write_humidity_mode_from_ha(i);
+  }
+}
+
+void BroanErvProxy::on_number_control(ErvControl what, float value) {
+  if (std::isnan(value)) return;
+  switch (what) {
+    case ErvControl::FAN_SPEED:
+      this->pending_fan_speed_ = (uint8_t) std::lround(value);   // sent after 400 ms (slider drag)
+      this->pending_since_ms_ = millis();
+      break;
+    case ErvControl::INTERMITTENT_MINUTES:
+      this->write_intermittent_minutes_from_ha((uint32_t) std::lround(value));
+      break;
+    case ErvControl::HUMIDITY_SETPOINT:
+      this->write_humidity_setpoint_from_ha(value);
+      break;
+    case ErvControl::TURBO_HOURS:
+      this->write_turbo_timeout_hours_from_ha((uint32_t) std::lround(value));
+      break;
+    default:
+      break;
+  }
+}
+
+// Runs every loop: sends commands whose 400 ms wait is over, and publishes the ERV's values to the
+// controls when they change (checked every 250 ms). Nothing is published until the ERV itself has
+// reported the value, so no built-in starting value ever reaches HA.
+void BroanErvProxy::controls_tick_(uint32_t now) {
+  if ((this->pending_mode_ != 0 || this->pending_fan_speed_ != 0) && now - this->pending_since_ms_ >= 400) {
+    if (this->pending_mode_ != 0) {
+      this->write_mode_from_ha(this->pending_mode_);
+      this->pending_mode_ = 0;
+    }
+    if (this->pending_fan_speed_ != 0) {
+      const uint8_t level = this->pending_fan_speed_;
+      this->pending_fan_speed_ = 0;
+      if (this->fan_speed_adjustable()) {
+        this->write_fan_speed_from_ha(level);
+      } else if (this->fan_speed_number_ != nullptr) {
+        // SMART / Away / Turbo / Standby: the ERV picks the speed. HA only redraws the slider when the
+        // state changes, so report unknown now and the real speed 300 ms later.
+        ESP_LOGW(TAG, "Fan speed is set by the ERV in this mode; ignoring %u", (unsigned) level);
+        this->fan_speed_number_->publish_state(NAN);
+        this->pub_fan_speed_ = NAN;
+        this->fan_speed_snap_back_ms_ = now + 300;
+      }
+    }
+  }
+
+  if (now - this->last_controls_pub_ms_ < 250) return;
+  this->last_controls_pub_ms_ = now;
+
+  auto publish_number = [](ErvNumber *n, float &last, float v) {
+    if (n == nullptr || std::isnan(v) || v == last) return;
+    last = v;
+    n->publish_state(v);
+  };
+
+  if (this->mode_select_ != nullptr && this->mode_known()) {
+    const char *opt = mode_option(this->get_selected_mode_byte());
+    if (opt != nullptr && this->pub_mode_ != opt) {
+      this->pub_mode_ = opt;
+      this->mode_select_->publish_state(this->pub_mode_);
+    }
+  }
+  if (this->humidity_control_select_ != nullptr && this->has_erv_value(0x0F22) && this->has_erv_value(0x1022)) {
+    const std::string opt = HUMIDITY_OPTIONS[std::min<uint8_t>(this->get_humidity_mode(), 2)];
+    if (this->pub_humidity_control_ != opt) {
+      this->pub_humidity_control_ = opt;
+      this->humidity_control_select_->publish_state(opt);
+    }
+  }
+  if (this->has_erv_value(0x0222))
+    publish_number(this->intermittent_minutes_number_, this->pub_int_minutes_,
+                   (float) (this->get_intermittent_seconds() / 60));
+  if (this->has_erv_value(0x0A22))
+    publish_number(this->humidity_setpoint_number_, this->pub_hum_setpoint_, this->get_humidity_setpoint());
+  if (this->has_erv_value(0x0022))
+    publish_number(this->turbo_hours_number_, this->pub_turbo_hours_, (float) this->get_turbo_timeout_hours());
+  if (this->fan_speed_snap_back_ms_ != 0 && (int32_t) (now - this->fan_speed_snap_back_ms_) < 0) return;
+  this->fan_speed_snap_back_ms_ = 0;
+  if (this->mode_known())
+    publish_number(this->fan_speed_number_, this->pub_fan_speed_, (float) this->get_fan_speed_level());
 }
 
 }  // namespace broan_erv_proxy
