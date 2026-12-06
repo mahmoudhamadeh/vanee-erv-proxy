@@ -1,6 +1,6 @@
 # Home Assistant integration
 
-Home Assistant sees one ESPHome device, **VanEE V150H75NS ERV Proxy** (node `vttouchw-stage1`). The
+Home Assistant sees one ESPHome device, **VanEE V150H75NS ERV Proxy** (node `broan-erv-proxy`). The
 optional package wraps its controls into a single `fan.erv` for Google Home.
 
 ## ESPHome entities

@@ -1,5 +1,5 @@
 esphome:
-  name: vttouchw-stage1
+  name: broan-erv-proxy
   friendly_name: "VanEE V150H75NS ERV Proxy"
   on_boot:
     priority: -100
@@ -74,10 +74,9 @@ wifi:
 
 ota:
   - platform: esphome
-    # Updates are encrypted with the API key once the device runs a firmware that offers encryption.
-    # Migration (ESPHome 2026.9+): install once with the API key below and this line commented out,
-    # check the log shows "Encryption: offered, plaintext accepted", then uncomment it and install again.
-    # encryption:
+    # Updates are encrypted with the API key. Migrating a node whose running firmware has no API key
+    # (ESPHome 2026.9+): comment this line out for one install, then restore it and install again.
+    encryption:
     on_begin:
       # The loop stalls during OTA; hand the screen straight to the ERV so nothing errors out.
       - globals.set:

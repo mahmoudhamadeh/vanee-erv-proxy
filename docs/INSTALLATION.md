@@ -39,15 +39,19 @@ The device YAML uses:
 
 Encrypted OTA needs two installs on a node whose running firmware has no API key yet:
 
-1. Install with `encryption:` under `ota:` still commented out. The log should show
-   `Encryption: offered, plaintext accepted`.
-2. Uncomment `encryption:` under `ota:` and install again. The log should show `Encryption: required`.
+1. Comment out `encryption:` under `ota:` and install. The device now offers encryption.
+2. Restore `encryption:` and install again. This install already travels encrypted; if it succeeds, OTA
+   encryption is active.
+
+The `Encryption: ...` lines are printed at the `CONFIG` log level, so with the YAML's `INFO` level they do
+not appear in the log. A successful second install is the confirmation.
+
+Home Assistant normally takes the new key from ESPHome Builder on its own. If it does not, it asks for it:
 
 A brand-new node flashed over USB can have both enabled in the first install. OTA encryption and an OTA
 `password:` cannot be combined, so the YAML uses no OTA password.
 
-After the first install with the key, Home Assistant asks for it: Settings → Devices & services →
-ESPHome → the ERV entry → **Reconfigure**, then paste the same key.
+Settings → Devices & services → ESPHome → the ERV entry → **Reconfigure**, then paste the same key.
 
 ## 3. Install at the ERV
 
