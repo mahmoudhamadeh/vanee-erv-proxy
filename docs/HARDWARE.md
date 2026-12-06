@@ -23,7 +23,7 @@ housings. Only the RS-485 data pair is switched; 12 V and GND pass straight thro
 | 1 | Omron G7L-1A-BUBJ-CB, 24 VAC coil | Isolates the Nest AQ+ 24 VAC call into a dry contact | Mounted at the furnace. See [Roadmap](ROADMAP.md) for a signal-relay upgrade |
 | 1 | 220-470 Ω resistor | Series protection on the GPIO39 "local ground" | |
 | 2 | Wago 221-415 | 12 V and GND distribution | |
-| - | Twisted pair, 3D-printed housings | | |
+| - | Twisted pair, 3D-printed housings (see [Enclosure](#enclosure)) | | |
 
 ### Pinout
 
@@ -115,6 +115,24 @@ build. Leave termination off unless you see framing or checksum errors that a sw
 The Atom's chip antenna sits next to the ERV's metal cabinet, which weakens Wi-Fi. Check **ERV Proxy WiFi
 Signal** after installing. If it is below about -70 dBm, relocate the Atom, use an external-antenna
 ESP32-S3, or move to wired Ethernet.
+
+### Enclosure
+
+Two 3D-printed housings for the main hardware, in
+[`hardware/m5stack-build/enclosure/`](../hardware/m5stack-build/enclosure):
+
+| File | Holds | Size (mm) |
+| --- | --- | --- |
+| `M5Stack_RS485_Bridge_Enclosure.stl` | AtomS3 Lite on the ATOM Tail485, and the Unit RS485 | 160.6 × 88.8 × 26.0 |
+| `OONO_D229_Enclosure_Bottom.stl` | D-229 relay board, base | 85.6 × 77.6 × 14.0 |
+| `OONO_D229_Enclosure_Top.stl` | D-229 relay board, lid | 85.6 × 77.6 × 18.2 |
+
+Print notes:
+
+- The files are already oriented for printing, flat side on the plate.
+- PLA+ works for indoor mounting beside the ERV. Use PETG or ASA if the housings sit against a warm surface.
+- All three parts fit a 180 × 180 mm bed (for example a Bambu Lab A1 mini).
+- Check the slicer preview for overhangs and add supports only where it shows them.
 
 ## Alternative hardware: custom PCB (XIAO ESP32-C6)
 

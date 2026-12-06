@@ -4,6 +4,7 @@ Newest first.
 
 | Version | Change |
 | --- | --- |
+| 1.3.0 | 3D-printed housings for the main hardware (M5Stack RS485 bridge, D-229 relay board) |
 | 1.2.0 | Two-part PLA+ enclosure for the custom PCB: print-ready STLs, STEP solids, OpenSCAD and build123d sources |
 | 1.1.0 | Alternative hardware: custom PCB (XIAO ESP32-C6, MAX3485, PhotoMOS fail-safe, AC opto Nest input) with its device YAML |
 | 1.0.0 | First release as a standalone repository: ESPHome component, device YAML, HA package, PC tools and tests, documentation |

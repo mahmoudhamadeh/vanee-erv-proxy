@@ -66,6 +66,7 @@ How the validated parts were checked is in [Validation](docs/VALIDATION.md).
 | [`esphome/broan-erv-proxy-c6.yaml`](esphome/broan-erv-proxy-c6.yaml) | Device configuration for the custom ESP32-C6 PCB |
 | [`esphome/secrets.example.yaml`](esphome/secrets.example.yaml) | Template for the secrets the YAML expects |
 | [`home-assistant/packages/erv_google_home.yaml`](home-assistant/packages/erv_google_home.yaml) | HA package: unified `fan.erv` entity for Google Home / Matter |
+| [`hardware/m5stack-build/enclosure/`](hardware/m5stack-build/enclosure) | 3D-printed housings for the main hardware |
 | [`hardware/c6-pcb-rev2/`](hardware/c6-pcb-rev2) | Custom PCB: KiCad project, Gerbers, BOM, schematic, assembly guide, 3D-printed enclosure |
 | [`tools/`](tools) | Python protocol library, bus sniffer, PC ERV emulator / proxy, and tests |
 | [`docs/`](docs) | Full documentation (below) |
