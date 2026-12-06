@@ -68,6 +68,7 @@ How the validated parts were checked is in [Validation](docs/VALIDATION.md).
 | [`home-assistant/packages/erv_google_home.yaml`](home-assistant/packages/erv_google_home.yaml) | HA package: unified `fan.erv` entity for Google Home / Matter |
 | [`hardware/m5stack-build/enclosure/`](hardware/m5stack-build/enclosure) | 3D-printed housings for the main hardware |
 | [`hardware/c6-pcb-rev2/`](hardware/c6-pcb-rev2) | Custom PCB: KiCad project, Gerbers, BOM, schematic, assembly guide, 3D-printed enclosure |
+| [`tests/cpp/`](tests/cpp) | C++ unit tests for the component (140 checks, run in CI) |
 | [`tools/`](tools) | Python protocol library, bus sniffer, PC ERV emulator / proxy, and tests |
 | [`docs/`](docs) | Full documentation (below) |
 

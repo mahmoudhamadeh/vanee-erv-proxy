@@ -7,8 +7,7 @@ Planned improvements, grouped by what they touch.
 - [x] Component, device YAML and HA package in one repository
 - [x] Full documentation set
 - [x] Python decoding tools, emulator and tests, with CI
-- [ ] Write new C++ unit tests (g++ with ESPHome stubs, run in CI) for `NestVentController`, `ErvCommWatchdog`
-      and the bus engines; the original development harness was not kept
+- [x] C++ unit tests for `NestVentController`, `ErvCommWatchdog`, both bus engines and the relay link, run in CI
 - [ ] CI: run `esphome config` on the device YAML on every push
 - [ ] A seed snapshot from the V150H75NS + VTTOUCHW (the included one is from a BLP150E75NS + VTSPEEDW)
 

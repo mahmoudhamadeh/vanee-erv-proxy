@@ -9,7 +9,7 @@ The component is header-only: `components/broan_erv_proxy/broan_erv_proxy.h` hol
 | `NestVentController` | Pure logic, no I/O | YAML `globals` + 10 s `interval` + `nest_apply` script |
 
 The two pure-logic classes take `millis()` and plain values as inputs, so they compile and run on a PC
-for unit tests.
+for unit tests (see [`tests/cpp/`](../tests/cpp) and [Validation](VALIDATION.md#running-the-tests)).
 
 ## Main loop
 
