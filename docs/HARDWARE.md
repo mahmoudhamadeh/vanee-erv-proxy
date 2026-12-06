@@ -123,7 +123,7 @@ Omron relay of the main build. It is meant for a permanent, tidy installation in
 3D-printed wall base. The firmware component is the same; only the device YAML differs.
 
 **Status: designed, not yet built or tested on the ERV.** The production system still runs the
-M5Stack build. Read the [design review](#design-review) before ordering boards.
+M5Stack build.
 
 Design files: [`hardware/c6-pcb-rev2/`](../hardware/c6-pcb-rev2) (KiCad 7 project, Gerbers for PCBWay,
 Digi-Key Canada BOM, schematic and assembly PDFs, the Python generator). Device YAML:
@@ -305,27 +305,3 @@ Checked against the KiCad layout (enclosure X = KiCad X - 99.5, enclosure Y = 11
 | J1-J3 wire mouths | Pins at X 110-120.5, 126-136.5, 150-153.5; wires exit toward +Y (board bottom edge) | Slot X 7.80-56.80 on -Y | Match; about 0.5 mm spare past J3's right end |
 | C1 near the H1 stem | C1 body centre (104, 60), 5 mm diameter | Stem flare 8.4 mm at the ceiling | About 1 mm clear |
 | Tallest parts | 11-12 mm above the board | 14 mm inside height above the board | 2 mm spare |
-
-### Design review
-
-Reviewed from the netlist (`generator/design.py`), schematic, layout preview, BOM and YAML. DRC and the
-netlist match were not re-run here (no KiCad on the review machine).
-
-The design is sound: the fail-safe is now solid-state and defaults to the direct link without power, the
-Omron "power relay on a logic signal" concern is gone, and the board gains the fuse, reverse protection
-and indicators the production build lacks.
-
-| # | Severity | Finding | Recommendation |
-| --- | --- | --- | --- |
-| P1 | High | The board's YAML lacked the ERV Proxy Uptime and WiFi Signal sensors that the main build has | Fixed in this repository. Keep both YAMLs in step |
-| P2 | High | Wi-Fi: the board relies on the XIAO's ceramic antenna. The main build already sees -58 to -75 dBm next to the ERV cabinet | Check RSSI at the mounting spot first. If it is below about -70 dBm, fit a u.FL antenna to the XIAO and drive GPIO14 high |
-| P3 | Medium | ESP32-C6 is single core: Wi-Fi and both bus engines share one 160 MHz core. Bus B must answer within ~450 ms and accept tokens within 250 ms | Bench test for a day and watch `Miss:`, token-accept times and `Write dropped` before going live |
-| P4 | Medium | No surge or ESD protection on the RS-485 pairs or the Nest input, which run on cables to the wall screen and the furnace | Next revision: a TVS per bus (SM712 is made for RS-485, one SOT-23 each) and one across J3 |
-| P5 | Low | K1 opens and K2/K3 close on the same LED strings, so there is no break-before-make | Acceptable: the firmware quiets both buses before switching. Note it if the switching is ever made faster |
-| P6 | Low | The XIAO is soldered directly, so a failed module means desoldering 14 pins | Low-profile female headers if the lid height allows |
-| P7 | Low | The new node name makes a new HA device | Keep `vttouchw-stage1` as the name to reuse the friendly names, or rename the new entity IDs to the old ones in HA |
-| P9 | Info | MAX3485CPA+ in DIP costs about CAD 13 each, the largest BOM line | Fine for a one-off; an SMD transceiver would be cheaper on a future revision |
-| E1 | Medium | The screws go in from the back of the base, so once the base is stuck to the wall with VHB the cover cannot come off without peeling the whole case off the wall (and VHB is single-use) | Add two screw holes or keyholes in the base, outside the board area, so the base can be screwed to the wall and the case opened in place. Or accept that servicing means removing the case |
-| E2 | Low | The solid top wall has no exit for an external antenna (see P2) | PLA+ is transparent to Wi-Fi, so an adhesive FPC antenna on the inside of the top wall, on the XIAO's u.FL with GPIO14 high, needs no hole |
-| E3 | Low | The LED shrouds clear a flush-seated LED by only about 0.7 mm | Seat D3 and D4 flush (noted in the assembly steps) |
-| E4 | Info | A comment in `generate_erv_enclosure.py` gives the Y offset as `Y_kicad + 114.50`; the coordinates actually used are `114.50 - Y_kicad` | Fix the comment next time the generator is edited |

@@ -42,6 +42,6 @@ From the read-only audit of the production system. Items are grouped by what the
 - [ ] Gold-contact signal relay or 24 VAC optocoupler instead of the Omron G7L power relay
 - [ ] Inline fuse on the proxy's 12 V branch
 - [ ] Document relay-board driver and flyback, and transceiver termination settings
-- [ ] Custom PCB: build, bench-test against the PC emulator, then trial on the ERV (see the [design review](HARDWARE.md#design-review))
+- [ ] Custom PCB: build, bench-test against the PC emulator, then trial on the ERV
 - [ ] Custom PCB, next revision: TVS protection on both buses and the Nest input
 - [ ] Enclosure: wall-mount screw holes or keyholes in the base so the cover can be opened in place
