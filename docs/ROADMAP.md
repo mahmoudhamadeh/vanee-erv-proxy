@@ -33,6 +33,9 @@ Planned improvements, grouped by what they touch.
 - [ ] Native C++ select, number and fan entities (replace 1 s template polling, keep entity IDs)
 - [ ] Fixed ring buffers instead of front-erased vectors for RX
 - [ ] `get_current_mode_byte()` returns 0 when unknown instead of `0x08`
+- [ ] Confirm what `0x0120` holds (it read `00` while `0x0020` was `0B`). If it is not a mode mirror, stop
+      predicting it on mode writes (`enqueue_bus_a_write_()` and the ACK and drop paths), and update the
+      protocol docs
 - [ ] Replace airflow-based defrost detection with the ERV's own flag once `[Watch]` finds it
 - [ ] Explain the ~155 CFM exhaust samples every 11-12 hours
 
