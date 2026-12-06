@@ -169,11 +169,12 @@ volume flow rate in ft³/min, duration in days, filter life %).
 | Method | Purpose |
 | --- | --- |
 | `mode_known()`, `has_erv_value(key)` | Gates for publishing |
-| `get_current_mode_byte()`, `get_selected_mode_byte()` | Raw and user-selected mode |
+| `get_current_mode_byte()`, `get_selected_mode_byte()` | Raw and user-selected mode; 0 while the ERV has not reported its mode since the last link-up |
 | `get_fan_state()`, `get_fan_speed_level()`, `fan_speed_adjustable()` | Speed reporting |
 | `get_intermittent_seconds()`, `get_humidity_setpoint()`, `get_humidity_mode()`, `get_turbo_timeout_hours()` | Settings |
 | `write_mode_from_ha()`, `write_fan_speed_from_ha()`, `write_intermittent_minutes_from_ha()`, `write_humidity_setpoint_from_ha()`, `write_humidity_mode_from_ha()`, `write_turbo_timeout_hours_from_ha()`, `reset_filter_timer_from_ha()` | Commands |
 | `quiesce_for_disconnect()`, `set_link_active()`, `is_link_active()` | Relay link |
 | `erv_comm_fault()`, `erv_comm_ok()` | Watchdog inputs |
 | `bus_a_checksum_errors()`, `bus_b_checksum_errors()`, `write_retries()`, `writes_dropped()`, `screen_cache_misses()` | Health counters since boot, for diagnostic sensors |
+| `take_token_accept_max_ms()` | Slowest screen token accept since the last call, then resets |
 | `dump_status()` | Non-blocking register dump, 4 registers per loop |

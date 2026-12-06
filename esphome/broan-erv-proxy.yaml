@@ -231,6 +231,15 @@ sensor:
     accuracy_decimals: 0
     state_class: total_increasing
     entity_category: diagnostic
+  # Slowest time the wall screen took to accept the bus token in the last minute (limit 250 ms).
+  - platform: template
+    name: "ERV Screen Token Accept Max"
+    lambda: 'return id(erv_proxy).take_token_accept_max_ms();'
+    update_interval: 60s
+    unit_of_measurement: "ms"
+    accuracy_decimals: 0
+    state_class: measurement
+    entity_category: diagnostic
 
 select:
   - platform: template

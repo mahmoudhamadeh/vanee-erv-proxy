@@ -10,7 +10,7 @@ Planned improvements, grouped by what they touch.
 - [x] C++ unit tests for `NestVentController`, `ErvCommWatchdog`, both bus engines and the relay link, run in CI
 - [ ] CI: run `esphome config` on the device YAML on every push
 - [x] A seed snapshot from the V150H75NS + VTTOUCHW
-- [ ] Print long values in full in the register dump, so the fault log `0x0AF0` can be included in snapshots
+- [x] Print long values in full in the register dump, so the fault log `0x0AF0` can be included in snapshots
 
 ## Security and data hygiene
 
@@ -19,7 +19,7 @@ Planned improvements, grouped by what they touch.
 - [x] `debug:` component: free heap, largest free block, loop time, reset reason
 - [x] Diagnostic sensors from the bus counters: checksum errors, write retries and drops, screen cache misses
 - [x] Telemetry shown as unknown while the proxy is off the buses
-- [ ] Token-accept time as a sensor (the counter resets every 15 s today)
+- [x] Token-accept time as a sensor
 
 ## Home Assistant
 
@@ -32,7 +32,7 @@ Planned improvements, grouped by what they touch.
 - [ ] Split the header into `.h` / `.cpp`; move `NestVentController` and `ErvCommWatchdog` to their own files
 - [ ] Native C++ select, number and fan entities (replace 1 s template polling, keep entity IDs)
 - [ ] Fixed ring buffers instead of front-erased vectors for RX
-- [ ] `get_current_mode_byte()` returns 0 when unknown instead of `0x08`
+- [x] `get_current_mode_byte()` returns 0 when unknown instead of `0x08`
 - [ ] Confirm what `0x0120` holds (it read `00` while `0x0020` was `0B`). If it is not a mode mirror, stop
       predicting it on mode writes (`enqueue_bus_a_write_()` and the ACK and drop paths), and update the
       protocol docs

@@ -52,6 +52,7 @@ On the device's Diagnostic card, updated every 60 s.
 | ERV Bus A Checksum Errors, ERV Bus B Checksum Errors | Corrupt frames since boot on each bus |
 | ERV Write Retries, ERV Writes Dropped | Write frames resent for lack of an ACK, and commands given up on |
 | ERV Screen Cache Misses | Screen reads of registers the cache did not hold yet |
+| ERV Screen Token Accept Max | Slowest token accept by the screen in the last minute, in ms. The limit is 250 ms; unknown if the screen took no token |
 
 On a healthy unit the bus counters stay at or near 0.
 

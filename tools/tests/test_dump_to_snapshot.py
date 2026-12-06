@@ -41,3 +41,10 @@ def test_truncated_mismatch_is_left_out():
     log = ["Reg 0x0AF0 | ERV:YES  | Wall R:   1 W: 0 | Len:120 | [01 02 03 04 05 06 07 08 09 0A 0B 0C ...]"]
     snap, rep = parse_dump(log, load_header_seeds(DEFAULT_HEADER))
     assert "0AF0" not in snap.regs and rep["skipped_truncated"] == ["0AF0"]
+
+
+def test_full_length_dump_line():
+    full = " ".join(["01"] + ["00"] * 119)
+    log = [f"[I][broan_proxy:2016]:   Reg 0x0AF0 | ERV:YES  | Wall R:   1 W: 0 | Len:120 | [{full}]"]
+    snap, rep = parse_dump(log, {})
+    assert len(bytes.fromhex(snap.regs["0AF0"]["hex"])) == 120 and rep["kept"] == ["0AF0"]

@@ -76,7 +76,8 @@ adapter:
    python dump_to_snapshot.py dump.txt --out v150h75ns-vttouchw
    ```
 
-The dump shows at most 12 bytes per value. The two longer registers (fault log `0x0AF0`, 120 bytes, and
+Current firmware prints every value in full. Older firmware showed at most 12 bytes per value; for
+those dumps, the two longer registers (fault log `0x0AF0`, 120 bytes, and
 profile string `0x0BF0`, 30 bytes) are completed from the component's built-in starting values when
 their first 12 bytes match, and left out otherwise. Registers the proxy never read from the ERV
 (`ERV:SEED`) are left out unless `--include-seeds` is given. The script prints what it kept, completed

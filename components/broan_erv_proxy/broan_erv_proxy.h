@@ -357,12 +357,11 @@ class BroanErvProxy : public Component {
     return pct < 0.0f ? 0.0f : (pct > 100.0f ? 100.0f : pct);
   }
 
+  // The ERV's current mode byte (0x0020), or 0 while the ERV has not reported it since the proxy last
+  // joined the bus (boot, after a bypass). Callers treat 0 as "unknown" and change nothing.
   uint8_t get_current_mode_byte() const {
-    auto it = this->regs_.find(0x0020);
-    if (it != this->regs_.end() && !it->second.value.empty()) {
-      return it->second.value[0];
-    }
-    return 0x08;
+    if (!this->has_erv_value(0x0020)) return 0;
+    return this->get_u8_reg_(0x0020);
   }
 
   // Modes a user can pick on the screen (or in HA).
@@ -377,6 +376,7 @@ class BroanErvProxy : public Component {
   uint8_t get_selected_mode_byte() const {
     uint8_t m = this->get_current_mode_byte();
     if (is_selectable_mode(m)) return m;
+    if (m == 0 || !this->has_erv_value(0x0220)) return 0;
     uint8_t base = this->get_u8_reg_(0x0220);
     return is_selectable_mode(base) ? base : 0;
   }
@@ -464,7 +464,8 @@ class BroanErvProxy : public Component {
     // Only Intermittent has a stored speed to change. In SMART / Away / Turbo / OFF the ERV decides the
     // speed; writing 0x0E22 there would silently change the Intermittent preset instead.
     if (m != 0x08) {
-      ESP_LOGW(TAG, "[HA -> ERV] Fan speed is set by the ERV in mode 0x%02X; ignoring level %u", m, level);
+      if (m == 0) ESP_LOGW(TAG, "[HA -> ERV] ERV mode not known yet; ignoring fan speed level %u", level);
+      else ESP_LOGW(TAG, "[HA -> ERV] Fan speed is set by the ERV in mode 0x%02X; ignoring level %u", m, level);
       return;
     }
 
@@ -668,6 +669,14 @@ class BroanErvProxy : public Component {
   uint32_t write_retries() const { return this->write_retries_; }
   uint32_t writes_dropped() const { return this->writes_dropped_; }
   uint32_t screen_cache_misses() const { return this->bus_b_cache_misses_; }
+  // Slowest token accept by the screen (ms) since the last call; resets the measurement. NAN if the
+  // screen accepted no token in that time.
+  float take_token_accept_max_ms() {
+    const float v = this->accept_seen_since_take_ ? (float) this->accept_max_since_take_ms_ : NAN;
+    this->accept_max_since_take_ms_ = 0;
+    this->accept_seen_since_take_ = false;
+    return v;
+  }
 
   void loop() override {
     const uint32_t now = millis();
@@ -857,6 +866,8 @@ class BroanErvProxy : public Component {
   uint32_t bus_b_offer_ms_{0};
   uint32_t bus_b_accept_max_ms_{0};   // slowest token accept since the last status line
   uint32_t bus_b_accept_late_{0};     // accepts slower than 50 ms since the last status line
+  uint32_t accept_max_since_take_ms_{0};   // slowest accept since take_token_accept_max_ms()
+  bool accept_seen_since_take_{false};
   uint32_t bus_b_holds_{0};           // cache-miss holds since the last status line
   uint32_t bus_b_hold_max_ms_{0};     // longest of them
   uint32_t bus_b_hold_timeouts_{0};   // holds that ended without the ERV's answer
@@ -1522,6 +1533,8 @@ class BroanErvProxy : public Component {
           uint32_t lat = now - this->bus_b_offer_ms_;
           if (lat > this->bus_b_accept_max_ms_) this->bus_b_accept_max_ms_ = lat;
           if (lat > 50) this->bus_b_accept_late_++;
+          if (lat > this->accept_max_since_take_ms_) this->accept_max_since_take_ms_ = lat;
+          this->accept_seen_since_take_ = true;
           if (!this->boot_.screen_accept) this->boot_.screen_accept = now;
           if (this->bus_b_cycles_ == 0) {
             ESP_LOGI(TAG, ">>> [Bus B] VTTOUCHW (0x%02X) accepted first token offer!", sender);
@@ -1999,11 +2012,11 @@ class BroanErvProxy : public Component {
     auto it = this->regs_.lower_bound(this->dump_next_key_);
     for (int n = 0; n < 4 && it != this->regs_.end(); n++, ++it) {
       const auto &r = it->second;
-      ESP_LOGI(TAG, "  Reg 0x%04X | ERV:%s | Wall R:%4u W:%2u | Len:%3u | [%s%s]",
+      // Full value, so long registers (fault log 0x0AF0, 120 bytes) can be read and turned into a snapshot.
+      ESP_LOGI(TAG, "  Reg 0x%04X | ERV:%s | Wall R:%4u W:%2u | Len:%3u | [%s]",
                it->first, r.fetched_from_erv ? "YES " : "SEED",
                (unsigned) r.read_count_wall, (unsigned) r.write_count_wall, (unsigned) r.value.size(),
-               format_hex_(r.value.data(), std::min<size_t>(r.value.size(), 12)).c_str(),
-               r.value.size() > 12 ? " ..." : "");
+               format_hex_(r.value.data(), r.value.size()).c_str());
     }
     if (it == this->regs_.end()) {
       ESP_LOGI(TAG, "===============================================================");

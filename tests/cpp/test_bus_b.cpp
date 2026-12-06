@@ -18,6 +18,9 @@ int main() {
     CHECK(now - up < 1500, "...and it comes within 1.5 s of link up");
     r.run(60 * S);
     CHECK(r.scr.reads_answered > 300, "screen keeps reading every turn for a minute");
+    const float acc = r.p.take_token_accept_max_ms();
+    CHECK(!std::isnan(acc) && acc >= 0.0f && acc < 250.0f, "token-accept time is measured (slowest accept, ms)");
+    CHECK(std::isnan(r.p.take_token_accept_max_ms()), "...and resets when read (unknown until the next accept)");
     CHECK(r.collisions_b == 0, "no collisions on Bus B (the proxy never talks over the screen)");
     CHECK(r.scr.parser.bad_checksums == 0, "no checksum errors at the screen");
     std::vector<uint8_t> v; r.p.cached(0x1200, &v);

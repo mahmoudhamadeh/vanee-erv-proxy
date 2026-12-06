@@ -25,6 +25,12 @@ int main() {
     r.run(5000);
     CHECK(r.p.is_link_active() && r.relays, "5 s after boot the relays close and the link is up");
     CHECK(!r.p.mode_known(), "right after link up the mode is not known (built-in value not trusted)");
+    CHECK(r.p.get_current_mode_byte() == 0 && r.p.get_selected_mode_byte() == 0 && !r.p.fan_speed_adjustable(),
+          "...and the mode byte reads 0 (unknown), not the built-in Intermittent");
+    size_t w_unknown = log_lines.size();
+    r.p.write_fan_speed_from_ha(3);
+    CHECK(r.p.bus_a_write_queue_.empty() && log_count("ignoring", w_unknown) >= 1,
+          "a fan-speed command while the mode is unknown changes nothing");
     bool ok = r.run_until(5000, [&] { return r.p.erv_comm_ok(); });
     CHECK(ok, "first full read of the ERV completes");
     CHECK(r.p.mode_known() && r.p.get_selected_mode_byte() == STANDBY, "mode then comes from the ERV (Standby), not the built-in Intermittent");
