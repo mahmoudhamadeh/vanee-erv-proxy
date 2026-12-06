@@ -5,7 +5,7 @@
 #                              D5/D6/D7 unused (next to the antenna). GPIO3/GPIO14 = on-module RF switch.
 esphome:
   name: erv-proxy-c6
-  friendly_name: "VanEE V150H75NS ERV Proxy"
+  friendly_name: "VanEE ERV Proxy"
   on_boot:
     priority: -100
     then:
