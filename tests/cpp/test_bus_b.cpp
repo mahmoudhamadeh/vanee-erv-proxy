@@ -6,7 +6,7 @@ int main() {
   section("Serving the screen");
   {
     Rig r;
-    r.erv.regs[0x0020] = {SMART}; r.erv.regs[0x0120] = {SMART};
+    r.erv.regs[0x0020] = {SMART};
     r.run(5000);                                     // relays close
     const uint32_t up = now;
     const uint32_t reads_at_up = r.scr.reads_answered;

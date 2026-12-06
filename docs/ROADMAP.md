@@ -34,9 +34,7 @@ Planned improvements, grouped by what they touch.
 - [ ] Native fan entity on the ESP (would replace the `fan.erv` template package)
 - [x] Fixed-capacity receive buffers instead of front-erased vectors
 - [x] `get_current_mode_byte()` returns 0 when unknown instead of `0x08`
-- [ ] Confirm what `0x0120` holds (it read `00` while `0x0020` was `0B`). If it is not a mode mirror, stop
-      predicting it on mode writes (`enqueue_bus_a_write_()` and the ACK and drop paths), and update the
-      protocol docs
+- [x] `0x0120` is not a mode mirror (reads `00` in every mode): no longer predicted on mode writes
 - [ ] Replace airflow-based defrost detection with the ERV's own flag once `[Watch]` finds it
 - [x] Explain the ~155 CFM exhaust samples: fan start-up transient after Standby (see Protocol)
 - [ ] Confirm fault code `1` (ERV held Standby for 30 s when asked to restart within ~5 s). If it is a

@@ -77,8 +77,8 @@ ignores older ERV values for that key:
 - The guard clears as soon as the ERV reports the written value.
 - After the deadline the ERV's value wins, with a warning ("ERV kept …").
 - No guard for self-changing keys: `0x0830` (countdown), `0x0130` (reset trigger), `0x1600` (clear trigger).
-- On a `0x0020` write, `0x0120` is predicted too. `0x0220` and `0x0720` are not predicted; they are
-  re-read after the ACK.
+- Only the written register is predicted. On a `0x0020` write, `0x0220`, `0x0720` and `0x0120` are not
+  predicted; they are re-read after the ACK.
 
 ## Seeds and the boot report
 

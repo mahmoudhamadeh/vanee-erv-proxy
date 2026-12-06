@@ -26,7 +26,7 @@ int main() {
     CHECK(std::isnan(r.s_erv_t.state) && std::isnan(r.s_sup.state) && std::isnan(r.s_exh.state),
           "bypass ON: ERV telemetry shows unknown instead of frozen values");
     const uint32_t n0 = r.scr.reads_answered;
-    r.erv.regs[0x0020] = {LOW}; r.erv.regs[0x0120] = {LOW};      // the screen user changes mode meanwhile
+    r.erv.regs[0x0020] = {LOW};      // the screen user changes mode meanwhile
     r.run(5 * S);
     CHECK(r.scr.reads_answered > n0 + 20 && r.scr.seen[0x0020][0] == LOW, "while bypassed the screen reads the ERV directly");
     w0 = log_lines.size();

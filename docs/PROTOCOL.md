@@ -59,11 +59,11 @@ sequenceDiagram
 | Key | Type | Dir | Meaning |
 | --- | --- | --- | --- |
 | `0x0020` | u8 | R/W | Active operating mode (see mode table) |
-| `0x0120` | u8 | R | Related to the mode. Reported as a mirror of `0x0020` during development, but read `00` on the reference unit while `0x0020` was `0B` (Continuous MED). Meaning not confirmed |
-| `0x0220` | u8 | R | Base / return mode: the user mode while `0x0020` shows Turbo, Dehumidifying, Humidistat Hold or Starting Up |
-| `0x0620` | u8 | R | State flag, meaning not yet mapped (logged on change) |
+| `0x0120` | u8 | R | Reads `00` in every mode on the reference unit (Standby, Intermittent, LOW, MED, HIGH, Turbo, SMART, Away). Not a mode mirror; meaning unknown. Another unit's captures show `09` in Standby |
+| `0x0220` | u8 | R | Base / return mode: equals `0x0020` for user modes, and keeps the mode to return to while `0x0020` shows Turbo, Dehumidifying, Humidistat Hold or Starting Up (confirmed for Turbo) |
+| `0x0620` | u8 | R | `09` while in SMART / Auto, `00` otherwise on the reference unit. Meaning not confirmed |
 | `0x0720` | u8 | R | Live fan state: `00` stopped, `01` LOW, `04` MED, `02` HIGH, `03` TURBO |
-| `0x0820` | u8 | W | Mode commit flag, written `00` with mode changes |
+| `0x0820` | u8 | R/W | Written `00` with mode changes. The screen also wrote `01` with a mode change and then repeated `01` about every 0.4 s for ~20 s, until the next mode change with `00`. Meaning not confirmed |
 | `0x0022` | u32 | R/W | Turbo / override duration, seconds (3,600-14,400) |
 | `0x0222` | u32 | R/W | Intermittent run time, seconds per hour (600-3,300; e.g. 1,800 = 30 min/h) |
 | `0x0322` | u8 | W | Intermittent config flag, written `00` with `0x0E22` / `0x0222` |

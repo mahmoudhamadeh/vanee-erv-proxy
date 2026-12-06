@@ -162,7 +162,8 @@ struct FakeErv {
 
   FakeErv() {
     // A plausible V150H75NS in Standby (values from the reference unit where known)
-    regs[0x0020] = {0x01}; regs[0x0120] = {0x01}; regs[0x0220] = {0x01}; regs[0x0720] = {0x00};
+    regs[0x0020] = {0x01}; regs[0x0120] = {0x00};   // 0x0120 reads 00 in every mode
+    regs[0x0220] = {0x01}; regs[0x0720] = {0x00};
     regs[0x0620] = {0x00}; regs[0x0820] = {0x00};
     regs[0x0022] = {0x00, 0x00, 0x00, 0x00}; regs[0x0122] = {0x00, 0x00, 0x00, 0x00};
     regs[0x0222] = u32(1200); regs[0x0322] = {0x00}; regs[0x0E22] = {0x02};
@@ -246,7 +247,6 @@ struct FakeErv {
         regs[k] = std::get<2>(*it);
         if (k == 0x0020) {
           uint8_t m = regs[k][0];
-          regs[0x0120] = {m};
           regs[0x0720] = {fan_state(m)};
           if (m != 0x0C) regs[0x0220] = {m};
           float cfm = m == 0x01 ? 0.f : (m == 0x09 ? 40.f : (m == 0x0B ? 60.f : 85.f));

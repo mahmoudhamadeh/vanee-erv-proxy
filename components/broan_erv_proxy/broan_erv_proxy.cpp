@@ -444,19 +444,15 @@ void BroanErvProxy::enqueue_bus_a_write_(uint16_t key, const std::vector<uint8_t
   if (!val.empty()) {
     // Show the new value right away and ignore older ERV values until it applies the write
     // (safety expiry 3 s if the write is ever lost).
-    // 0x0020 and 0x0120 both report the mode byte. 0x0220 is NOT predicted: in turbo the ERV keeps
-    // the previous mode there (the mode it returns to). 0x0720 (fan state) isn't predicted either;
-    // both are re-read after the ERV's ack.
+    // Only the written register is predicted. 0x0220 is not: in Turbo the ERV keeps the mode it returns
+    // to there. 0x0720 (fan state) is not either. 0x0120 is not a mode mirror (it reads 00 in every mode
+    // on the reference unit). All three are re-read after the ERV's ack.
     const uint32_t dl = millis() + 3000;
     auto &rec = this->regs_[key];
     rec.key = key;
     rec.fetched_from_erv = true;
     if (!no_write_guard_(key)) this->write_guard_[key] = WriteGuard{dl, val};
     rec.value = val;
-    if (key == 0x0020) {
-      this->regs_[0x0120].value = val;
-      this->write_guard_[0x0120] = WriteGuard{dl, val};
-    }
   }
   this->building_.writes.push_back(PendingWrite{key, val});
   if (!this->group_open_) this->commit_group_();
@@ -507,7 +503,7 @@ void BroanErvProxy::drop_front_group_(const char *why) {
     const uint16_t k = g.writes[i].key;
     if (this->key_still_queued_(k)) continue;        // a newer command for this key is still waiting
     std::vector<uint16_t> ks{k};
-    if (k == 0x0020) ks = {0x0020, 0x0120, 0x0220, 0x0720};
+    if (k == 0x0020) ks = {0x0020, 0x0220, 0x0720};
     for (uint16_t gk : ks) {
       this->write_guard_.erase(gk);
       this->refresh_keys_.insert(gk);                // re-read the real value
@@ -617,7 +613,7 @@ void BroanErvProxy::handle_frame_from_erv_(const std::vector<uint8_t> &payload, 
           uint16_t k = (uint16_t(payload[i]) << 8) | payload[i + 1];
           if (this->key_still_queued_(k)) continue;   // a newer value for this key is still waiting to be sent
           std::vector<uint16_t> keys{k};
-          if (k == 0x0020) keys = {0x0020, 0x0120, 0x0220, 0x0720};
+          if (k == 0x0020) keys = {0x0020, 0x0220, 0x0720};
           for (uint16_t gk : keys) {
             auto g = this->write_guard_.find(gk);
             if (g != this->write_guard_.end()) g->second.deadline = now + 1500;
@@ -1225,7 +1221,7 @@ void BroanErvProxy::seed_defaults_() {
   seed_reg_(0x0022, {0x00, 0x00, 0x00, 0x00});
   seed_reg_(0x0030, {0x00});
   seed_reg_(0x0100, {0x01, 0xCC, 0x28});
-  seed_reg_(0x0120, {0x08});   // mirrors the 0x0020 seed
+  seed_reg_(0x0120, {0x00});   // reads 00 in every mode on the reference unit
   seed_reg_(0x01E0, {0x95, 0x3A, 0x85, 0x41});
   seed_reg_(0x0220, {0x08});
   seed_reg_(0x0222, {0x60, 0x09, 0x00, 0x00});

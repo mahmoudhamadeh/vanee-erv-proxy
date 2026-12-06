@@ -42,12 +42,16 @@ int main() {
   section("Changes from HA");
   {
     Rig r; Controls c; c.attach(r.p); r.boot(); r.run(1 * S);
+    const size_t w0 = log_lines.size();
     c.mode.user_select("Continuous (LOW)");
     c.mode.user_select("Continuous (HIGH)");
     r.run(300);
     CHECK(r.erv.mode() == STANDBY, "a mode choice waits 400 ms (only the last of quick choices is sent)");
     r.run(3 * S);
     CHECK(r.erv.mode() == HIGH && c.mode.state == "Continuous (HIGH)", "...then the ERV and the select show HIGH");
+    std::vector<uint8_t> v120; r.p.cached(0x0120, &v120);
+    CHECK(v120 == std::vector<uint8_t>{0x00} && log_count("kept 0x0120", w0) == 0,
+          "0x0120 is not predicted on a mode write (stays 00, no 'ERV kept' warning)");
     c.fan.user_set(1);
     r.run(3 * S);
     CHECK(r.erv.mode() == LOW && c.fan.state == 1.0f, "fan speed 1 in Continuous: the ERV goes to Continuous LOW");

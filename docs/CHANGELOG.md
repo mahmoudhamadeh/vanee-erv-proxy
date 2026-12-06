@@ -4,6 +4,7 @@ Newest first.
 
 | Version | Change |
 | --- | --- |
+| 1.7.1 | `0x0120` is no longer predicted on mode writes (it is not a mode mirror); protocol notes for `0x0220`, `0x0620`, `0x0820` |
 | 1.7.0 | Refactor: component split into files, fixed-capacity receive buffers, native select and number controls (same entity IDs), CI compile of both configs |
 | 1.6.0 | Mode byte reads 0 (unknown) until the ERV reports it; screen token-accept time sensor; register dump prints long values in full |
 | 1.5.0 | Security and data hygiene: API encryption, encrypted OTA, fallback access point, coarser telemetry filters, debug and bus-health diagnostic sensors, telemetry unknown while off the buses |
