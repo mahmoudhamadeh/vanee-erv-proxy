@@ -8,6 +8,7 @@ proxy on a PC before it moved to the ESP32. They need Python 3.10+ and `pyserial
 | `broan_proto.py` | Frame build and parse, checksum, register value decoding, known-register names, a resynchronizing `Framer`, and `Snapshot` (latest value per register) |
 | `broan_sniff.py` | Decode traffic live from a USB-RS485 adapter (receive only), or offline from a serial capture or an ESPHome UART debug log; compare two snapshots |
 | `erv_emulator.py` | `bench`: act as the ERV for a wall control on a bench supply. `proxy`: the PC sits between a real ERV and the wall control, exactly like the ESP32 does |
+| `dump_to_snapshot.py` | Turn the proxy's **Dump Proxy Register Cache** log into a snapshot, with no extra hardware |
 | `seed/BLP150E75NS-VTSPEEDW.snapshot.json` | 29 register values from the public [whiskthecat/Broan485](https://github.com/whiskthecat/Broan485) captures, to start bench tests |
 | `tests/test_proto.py` | Known frames from the reverse-engineering write-up, framer resync, register parsing, float decoding; optionally every frame in the Broan485 captures |
 | `tests/test_emulator_sim.py` | End-to-end simulation over virtual serial ports (Linux and macOS only): discovery, token, reads, writes, and ERV → cache → screen flow in proxy mode |
@@ -58,6 +59,30 @@ registers, writes and timing.
 
 A typical way to map a new register: capture once with a setting at one value, change it on the wall
 screen, capture again, then `diff` the two snapshots.
+
+## Snapshot from a running proxy
+
+A running proxy already holds every register of its ERV, so it can produce a snapshot without a USB-RS485
+adapter:
+
+1. Open the device's logs in the ESPHome dashboard (or `esphome logs`).
+2. Press **Dump Proxy Register Cache** in Home Assistant. The log prints a `PROXY REGISTER DUMP` header,
+   then one line per register, a few lines per loop, and ends with a line of `=`.
+3. Copy everything from the header to the closing line into a text file, for example `dump.txt`.
+4. Convert it:
+
+   ```bash
+   python dump_to_snapshot.py dump.txt --out v150h75ns-vttouchw
+   ```
+
+The dump shows at most 12 bytes per value. The two longer registers (fault log `0x0AF0`, 120 bytes, and
+profile string `0x0BF0`, 30 bytes) are completed from the component's built-in starting values when
+their first 12 bytes match, and left out otherwise. Registers the proxy never read from the ERV
+(`ERV:SEED`) are left out unless `--include-seeds` is given. The script prints what it kept, completed
+and left out.
+
+For a full snapshot of the long registers too, use a listen-only capture with `broan_sniff.py live` on
+the ERV bus instead.
 
 ## Emulating
 
