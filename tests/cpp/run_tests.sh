@@ -7,7 +7,7 @@ CXX=${CXX:-g++}
 mkdir -p build
 total_pass=0; total_fail=0; status=0
 for t in test_nest test_watchdog test_bus_a test_bus_b test_link; do
-  $CXX -std=gnu++17 -O1 -Wall -Wno-unused -Istubs -I../../components/broan_erv_proxy -I. -o build/$t $t.cpp
+  $CXX -std=gnu++17 -O1 -Wall -Wno-unused -Istubs -I../../components/broan_erv_proxy -I. -o build/$t $t.cpp ../../components/broan_erv_proxy/broan_erv_proxy.cpp
   if ./build/$t > build/$t.out 2>&1; then :; else status=1; fi
   grep -E "^(FAIL)" build/$t.out || true
   line=$(tail -1 build/$t.out); echo "$line"
