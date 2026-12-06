@@ -145,7 +145,7 @@ validated installation.
 
 Design files: [`hardware/c6-pcb-rev2/`](../hardware/c6-pcb-rev2) (KiCad 7 project, Gerbers for PCBWay,
 Digi-Key Canada BOM, schematic and assembly PDFs, the Python generator). Device YAML:
-[`esphome/broan-erv-proxy-c6.yaml`](../esphome/broan-erv-proxy-c6.yaml). Build and assembly details:
+[`esphome/vanee-erv-proxy-c6.yaml`](../esphome/vanee-erv-proxy-c6.yaml). Build and assembly details:
 [`hardware/c6-pcb-rev2/README.md`](../hardware/c6-pcb-rev2/README.md).
 
 ![PCB top and bottom copper](../hardware/c6-pcb-rev2/pcb_preview.png)
@@ -235,7 +235,7 @@ None of the used pins is an ESP32-C6 strapping pin (GPIO8, 9, 15).
 
 ### Firmware differences
 
-`esphome/broan-erv-proxy-c6.yaml` is the main-hardware YAML with these changes:
+`esphome/vanee-erv-proxy-c6.yaml` is the main-hardware YAML with these changes:
 
 - `esp32: variant: esp32c6`, board `esp32-c6-devkitc-1`, 4 MB flash, ESP-IDF.
 - Node name `erv-proxy-c6`. Entity names are unchanged, but Home Assistant sees a new device, so entity

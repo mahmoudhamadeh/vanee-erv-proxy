@@ -17,7 +17,7 @@ minutes the wiring is open.
 
    ```text
    esphome/
-   ├── broan-erv-proxy.yaml        (from esphome/ in this repo)
+   ├── vanee-erv-proxy.yaml        (from esphome/ in this repo)
    ├── secrets.yaml                (from esphome/secrets.example.yaml)
    └── my_components/
        └── broan_erv_proxy/        (from components/ in this repo)
@@ -25,7 +25,7 @@ minutes the wiring is open.
 
    Or keep the YAML's `external_components` pointing at this repository (see the README).
 4. Fill `secrets.yaml` from `esphome/secrets.example.yaml` (see [Security](#security)).
-5. Flash over USB the first time: `esphome run broan-erv-proxy.yaml`.
+5. Flash over USB the first time: `esphome run vanee-erv-proxy.yaml`.
 
 ### Security
 
@@ -66,7 +66,7 @@ With the ERV powered off:
 
 ## 4. Commissioning
 
-Power the ESP and open the logs (`esphome logs broan-erv-proxy.yaml`). Expected within ~10 s:
+Power the ESP and open the logs (`esphome logs vanee-erv-proxy.yaml`). Expected within ~10 s:
 
 | Log line | Meaning |
 | --- | --- |

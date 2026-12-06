@@ -62,8 +62,8 @@ How the validated parts were checked is in [Validation](docs/VALIDATION.md).
 | Path | What it is |
 | --- | --- |
 | [`components/broan_erv_proxy/`](components/broan_erv_proxy) | The ESPHome external component (C++ engine + Python schema) |
-| [`esphome/broan-erv-proxy.yaml`](esphome/broan-erv-proxy.yaml) | Device configuration for the main hardware (entities, scripts, watchdog, Nest logic) |
-| [`esphome/broan-erv-proxy-c6.yaml`](esphome/broan-erv-proxy-c6.yaml) | Device configuration for the custom ESP32-C6 PCB |
+| [`esphome/vanee-erv-proxy.yaml`](esphome/vanee-erv-proxy.yaml) | Device configuration for the main hardware (entities, scripts, watchdog, Nest logic) |
+| [`esphome/vanee-erv-proxy-c6.yaml`](esphome/vanee-erv-proxy-c6.yaml) | Device configuration for the custom ESP32-C6 PCB |
 | [`esphome/secrets.example.yaml`](esphome/secrets.example.yaml) | Template for the secrets the YAML expects |
 | [`home-assistant/packages/erv_google_home.yaml`](home-assistant/packages/erv_google_home.yaml) | HA package: unified `fan.erv` entity for Google Home / Matter |
 | [`hardware/m5stack-build/enclosure/`](hardware/m5stack-build/enclosure) | 3D-printed housings for the main hardware |
@@ -100,7 +100,7 @@ How the validated parts were checked is in [Validation](docs/VALIDATION.md).
        components: [broan_erv_proxy]
    ```
 
-3. Copy `esphome/broan-erv-proxy.yaml`, adjust `external_components`, fill `secrets.yaml`, then flash by USB
+3. Copy `esphome/vanee-erv-proxy.yaml`, adjust `external_components`, fill `secrets.yaml`, then flash by USB
    the first time.
 4. Adopt the device in Home Assistant, then optionally install the package in
    `home-assistant/packages/` and map `fan.erv` in Matter Hub.

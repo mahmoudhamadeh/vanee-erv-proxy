@@ -72,7 +72,7 @@ Through-hole proxy board, sized to sit on the four standoffs of the wall base in
 | `assembly_top.pdf` | Top silkscreen + outlines. Print at 100 % to place parts. |
 | `pcb_preview.png` | Top and bottom copper. |
 | `fit_check_wall_base.png` | Board outline, holes and parts drawn over the SCAD wall base. |
-| `firmware/broan-erv-proxy-c6.yaml` | ESPHome YAML for this board. The `broan_erv_proxy` component is unchanged. |
+| `firmware/vanee-erv-proxy-c6.yaml` | ESPHome YAML for this board. The `broan_erv_proxy` component is unchanged. |
 | `generator/` | The Python scripts that produced the schematic and board from `design.py`. |
 
 ## PCBWay order settings
@@ -141,7 +141,7 @@ Through-hole proxy board, sized to sit on the four standoffs of the wall base in
 5. **Checksum errors on one bus only:** add `inverted: true` to that UART's `tx_pin` and `rx_pin`. This is the same as swapping A/B.
 6. **Fail-safe:** "Proxy Bypass" on, an OTA update, or 12 V off at the XIAO → BYPASS lights and the screen keeps working.
 
-## Firmware (`broan-erv-proxy-c6.yaml`)
+## Firmware (`vanee-erv-proxy-c6.yaml`)
 
 - **Board:** `esp32: variant: esp32c6`, `board: esp32-c6-devkitc-1`, 4 MB flash, ESP-IDF.
 - **Device name:** `erv-proxy-c6`. Entity names are unchanged.
