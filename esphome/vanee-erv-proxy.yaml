@@ -360,8 +360,8 @@ binary_sensor:
       return id(erv_proxy).fan_speed_adjustable();
 
   # ON = the proxy is in the path AND the ERV is answering. OFF during a bypass, an update, the
-  # first seconds after boot and an ERV communication fault. HA's fan.erv package uses it for availability,
-  # so Google shows the ERV offline instead of accepting commands that would go nowhere.
+  # first seconds after boot and an ERV communication fault. While it is OFF, ERV Fan and the other controls
+  # keep their last state and refuse commands.
   - platform: template
     name: "ERV Proxy Link"
     id: erv_proxy_link

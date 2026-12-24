@@ -57,5 +57,5 @@
 
 ## Backups
 
-The component, device YAML and HA package all live in this repository. Commit any change made in the
+The component and device YAML both live in this repository. Commit any change made in the
 ESPHome dashboard back here.

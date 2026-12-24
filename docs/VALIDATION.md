@@ -1,6 +1,6 @@
 # Validation
 
-Scope: the firmware component, the main-hardware device YAML and the HA package, on a VanEE V150H75NS with
+Scope: the firmware component and the main-hardware device YAML, on a VanEE V150H75NS with
 a VTTOUCHW screen. The alternative custom-PCB hardware has not been validated.
 
 Each major change was checked twice: in PC simulation against virtual devices, then on the ERV and
@@ -15,11 +15,11 @@ screen by reading the full logs.
 | Nest and Google Home | Live Nest call transitions, Google app and voice | Call ON → Continuous HIGH, OFF → Standby within 1.0-2.3 s; "Auto", "High", "Medium" and slider zones map correctly |
 | C++ unit tests ([`tests/cpp/`](../tests/cpp)) | The component compiled on a PC with stub ESPHome headers, against a simulated ERV and wall screen wired through simulated fail-safe relays | 217 checks, all passing in CI: Nest controller (62), watchdog (19), Bus A (29), Bus B (19), relay link and bypass (30), native controls (13), native fan (40), receive buffer (5) |
 | ESPHome compile (CI) | Both device configs compiled with ESPHome 2026.11.2 on every push | Passing |
-| ESPHome host build + HA | Native host build on a virtual serial port, HA 2026.2 with 1.2 s delayed stand-ins | 18 host checks (no seed leaks, retries, 5 s fault, 1 min retry); 41 package checks (Matter "on + speed" in every mode); `esphome config` clean |
+| ESPHome host build | Native host build on a virtual serial port, HA 2026.2 with 1.2 s delayed stand-ins | 18 host checks (no seed leaks, retries, 5 s fault, 1 min retry); `esphome config` clean |
 | Seed check | All 61 seeds against the ERV | 0 differences |
 
 The Python tools and their tests are in [`tools/`](../tools) (see [PC tools](TOOLS.md)) and run in CI.
-The C++ unit tests and a full ESPHome compile of both device configs run in CI on every push. The ESPHome host-build and HA package checks in the table
+The C++ unit tests and a full ESPHome compile of both device configs run in CI on every push. The ESPHome host-build checks in the table
 were run during development; their source is not in this repository.
 
 ## Running the tests

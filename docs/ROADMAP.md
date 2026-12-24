@@ -4,7 +4,7 @@ Planned improvements, grouped by what they touch.
 
 ## Repository and docs (no device impact)
 
-- [x] Component, device YAML and HA package in one repository
+- [x] Component and device YAML in one repository
 - [x] Full documentation set
 - [x] Python decoding tools, emulator and tests, with CI
 - [x] C++ unit tests for `NestVentController`, `ErvCommWatchdog`, both bus engines and the relay link, run in CI

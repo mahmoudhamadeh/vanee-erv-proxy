@@ -85,7 +85,7 @@ through an ESP reboot instead of showing built-in defaults.
 ## The fan
 
 **ERV Fan** is one native fan entity on the ESP (`fan:` under `broan_erv_proxy:`), for the HA fan card and
-voice assistants. It needs no template package, helper sensors or scripts in Home Assistant.
+voice assistants. It needs no helper entities or scripts in Home Assistant.
 
 - **Speed zones:** 100 speed steps, so Matter passes raw slider percentages. 1 % Off, 2-33 % Low, 34-67 %
   Med (Google's "medium" arrives as 67 %), 68-100 % High. The fan reports 33 / 66 / 100.
@@ -101,24 +101,6 @@ voice assistants. It needs no template package, helper sensors or scripts in Hom
 - **While the proxy is off the buses** (bypass, update, communication fault) the fan keeps its last state and
   refuses commands. ESPHome cannot mark a single entity unavailable, so use **ERV Proxy Link** to see
   this. The whole device is unavailable only while the ESP itself is offline.
-
-### Moving from the `erv_google_home.yaml` package
-
-Earlier versions built `fan.erv` from templates with
-[`erv_google_home.yaml`](../home-assistant/packages/erv_google_home.yaml). Both fans can exist side by side,
-so test the native one first. Then give it the old entity ID, so everything that uses `fan.erv` keeps
-working:
-
-1. Flash the firmware and test **ERV Fan** in Home Assistant.
-2. Stop Matter Hub, so it never sees `fan.erv` missing.
-3. Remove `erv_google_home.yaml` from `/config/packages/` and restart Home Assistant.
-4. In Settings → Devices & services → Entities, delete the leftover `fan.erv` and `sensor.erv_filter_life`
-   (they show as no longer provided). Their IDs stay taken until this is done.
-5. Change the native fan's entity ID to `fan.erv`, and the ESP's **ERV Filter Life** to
-   `sensor.erv_filter_life`.
-6. Start Matter Hub.
-
-Matter Hub selects and maps entities by entity ID, so with the same two IDs its settings do not change.
 
 ## Google Home bridge (pick one, never both)
 

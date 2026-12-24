@@ -34,7 +34,7 @@ flowchart LR
 
 | Part | Status |
 | --- | --- |
-| Firmware component, device YAML, HA package | Validated on a VanEE V150H75NS with a VTTOUCHW screen, ESPHome 2026.11 (ESP-IDF), Home Assistant 2026.12 |
+| Firmware component and device YAML | Validated on a VanEE V150H75NS with a VTTOUCHW screen, ESPHome 2026.11 (ESP-IDF), Home Assistant 2026.12 |
 | Main hardware (M5Stack modules + relay board) | Validated |
 | Alternative hardware (custom ESP32-C6 PCB + enclosure) | Experimental: designed, not built or tested |
 | Other ERV models | Untested; see [Compatibility](#compatibility) |
@@ -65,7 +65,6 @@ How the validated parts were checked is in [Validation](docs/VALIDATION.md).
 | [`esphome/vanee-erv-proxy.yaml`](esphome/vanee-erv-proxy.yaml) | Device configuration for the main hardware (entities, scripts, watchdog, Nest logic) |
 | [`esphome/vanee-erv-proxy-c6.yaml`](esphome/vanee-erv-proxy-c6.yaml) | Device configuration for the custom ESP32-C6 PCB |
 | [`esphome/secrets.example.yaml`](esphome/secrets.example.yaml) | Template for the secrets the YAML expects |
-| [`home-assistant/packages/erv_google_home.yaml`](home-assistant/packages/erv_google_home.yaml) | Earlier template `fan.erv` package, replaced by the native ERV Fan entity |
 | [`hardware/m5stack-build/enclosure/`](hardware/m5stack-build/enclosure) | 3D-printed housings for the main hardware |
 | [`hardware/c6-pcb-rev2/`](hardware/c6-pcb-rev2) | Custom PCB: KiCad project, Gerbers, BOM, schematic, assembly guide, 3D-printed enclosure |
 | [`tests/cpp/`](tests/cpp) | C++ unit tests for the component (217 checks, run in CI) |
@@ -113,7 +112,7 @@ Full steps, including first-boot checks, are in [Installation](docs/INSTALLATION
 | VanEE V150H75NS + VTTOUCHW | Validated |
 | Other Broan / NuTone / Venmar / VanEE AI Series ERVs and HRVs with VTTOUCHW | Expected to work; register set and mode bytes may differ. Start in "Just a sensor in HA" mode and check the boot report |
 | ESPHome | 2026.11.x with ESP-IDF (2026.10 also used) |
-| Home Assistant | 2026.12 (package tested on 2026.2 and later) |
+| Home Assistant | 2026.12 |
 
 ## Credits
 
