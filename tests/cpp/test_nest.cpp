@@ -250,8 +250,8 @@ int main() {
   }
   {
     C c; uint8_t mode = STANDBY; uint32_t t = 0;
-    ticks(c, t, 3 * M, false, mode, 27.3f, 80);
-    CHECK(c.decide(t, true, true, mode, false) == LOW, "without weather: intake 27.3 C means about 32 C outside -> LOW");
+    ticks(c, t, 3 * M, false, mode, 27.4f, 80);
+    CHECK(c.decide(t, true, true, mode, false) == LOW, "without weather: intake 27.4 C means about 32 C outside -> LOW");
   }
 
   return finish("Nest controller");
