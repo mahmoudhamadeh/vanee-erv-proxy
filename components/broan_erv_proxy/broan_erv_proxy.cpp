@@ -8,6 +8,7 @@ void BroanErvProxy::setup() {
   this->high_freq_.start();
   this->seed_defaults_();
   this->build_poll_batches_();
+  if (this->fan_ != nullptr) this->load_last_mode_();
 
   const uint32_t now = millis();
   this->bus_a_last_ms_ = now;
@@ -1437,6 +1438,22 @@ void ErvNumber::control(float value) {
   if (this->parent_ != nullptr) this->parent_->on_number_control(this->what_, value);
 }
 
+void ErvFan::control(const fan::FanCall &call) {
+  if (this->parent_ == nullptr) return;
+  const auto on = call.get_state();
+  const auto speed = call.get_speed();
+  this->parent_->on_fan_control(on.has_value() ? (*on ? 1 : 0) : -1, speed.has_value() ? *speed : 0,
+                                call.get_preset_mode());
+}
+
+void ErvFan::show(bool on, int percent, const char *preset) {
+  this->state = on;
+  this->speed = percent;
+  if (preset == nullptr) this->clear_preset_mode_();
+  else this->set_preset_mode_(preset);
+  this->publish_state();
+}
+
 namespace {
 struct ModeOption {
   uint8_t byte;
@@ -1450,6 +1467,11 @@ const ModeOption MODE_OPTIONS[] = {
     {0x11, "SMART / Auto"},      {0x0F, "Away"},
 };
 const char *const HUMIDITY_OPTIONS[] = {"Off", "Dehumidify", "Humidistat"};
+// Fan presets and their mode bytes. The names must match FAN_PRESETS in __init__.py.
+const ModeOption FAN_PRESETS[] = {{0x11, "auto"}, {0x08, "intermittent"}, {0x0F, "away"}, {0x0C, "turbo"}};
+
+bool is_normal_mode(uint8_t m) { return m == 0x08 || m == 0x09 || m == 0x0A || m == 0x0B || m == 0x11; }
+uint8_t continuous_mode(uint8_t level) { return level <= 1 ? 0x09 : (level == 2 ? 0x0B : 0x0A); }
 }  // namespace
 
 const char *BroanErvProxy::mode_option(uint8_t mode_byte) {
@@ -1497,6 +1519,120 @@ void BroanErvProxy::on_number_control(ErvControl what, float value) {
   }
 }
 
+void BroanErvProxy::load_last_mode_() {
+  this->last_mode_pref_ = global_preferences->make_preference<uint8_t>(0x45525631);   // "ERV1"
+  uint8_t m = 0;
+  if (this->last_mode_pref_.load(&m) && is_normal_mode(m)) this->last_normal_mode_ = m;
+}
+
+void BroanErvProxy::on_fan_control(int on, int percent, const char *preset) {
+  FanCommand cmd = FanCommand::NONE;
+  uint8_t value = 0;
+  if (on == 0) {
+    cmd = FanCommand::OFF;
+  } else if (preset != nullptr) {
+    for (const auto &p : FAN_PRESETS) {
+      if (std::strcmp(p.name, preset) != 0) continue;
+      cmd = FanCommand::PRESET;
+      value = p.byte;
+    }
+  } else if (percent == 1) {
+    cmd = FanCommand::OFF;   // the bottom of a Matter slider
+  } else if (percent > 1) {
+    cmd = FanCommand::SPEED;
+    value = percent <= 33 ? 1 : (percent <= 67 ? 2 : 3);
+  } else if (on == 1) {
+    // A plain "on" adds nothing to a speed or preset that is already waiting.
+    if (this->pending_fan_ == FanCommand::SPEED || this->pending_fan_ == FanCommand::PRESET) return;
+    cmd = FanCommand::ON;
+  }
+  if (cmd == FanCommand::NONE) return;
+  this->pending_fan_ = cmd;
+  this->pending_fan_value_ = value;
+  this->pending_fan_since_ms_ = millis();
+}
+
+void BroanErvProxy::apply_fan_command_(uint32_t now) {
+  const FanCommand cmd = this->pending_fan_;
+  const uint8_t value = this->pending_fan_value_;
+  this->pending_fan_ = FanCommand::NONE;
+  this->fan_shown_ = false;   // publish the result even if nothing changed, so HA never keeps a refused request
+
+  if (!this->mode_known()) {
+    ESP_LOGW(TAG, "[HA -> ERV] Fan command ignored: the proxy is off the ERV's bus or the ERV mode is not known yet");
+    return;
+  }
+  const uint8_t cur = this->get_selected_mode_byte();
+  const bool just_on = this->fan_just_on_ && now - this->fan_on_ms_ < 6000;
+  this->fan_just_on_ = false;
+  // Coming from Standby, a request continues from the last normal mode.
+  const bool from_off = cur == 0x01 || just_on;
+  const uint8_t base = from_off ? this->last_normal_mode_ : cur;
+
+  uint8_t target = 0;
+  switch (cmd) {
+    case FanCommand::OFF:
+      target = 0x01;
+      break;
+    case FanCommand::ON:
+      if (cur != 0x01) {
+        this->fan_just_on_ = just_on;
+        return;
+      }
+      target = this->last_normal_mode_;
+      this->fan_just_on_ = true;
+      this->fan_on_ms_ = now;
+      break;
+    case FanCommand::PRESET:
+      target = value;
+      break;
+    case FanCommand::SPEED:
+      if (base == 0x08) {
+        // Intermittent stays Intermittent and only changes its speed.
+        if (cur != 0x08) this->write_mode_from_ha(0x08);
+        if (this->get_fan_speed_level() != value) this->write_fan_speed_from_ha(value);
+        return;
+      }
+      // Turning on into SMART: the ERV picks the speed. Otherwise: Continuous at that speed.
+      target = (from_off && base == 0x11) ? 0x11 : continuous_mode(value);
+      break;
+    default:
+      return;
+  }
+  if (target != 0 && target != cur) this->write_mode_from_ha(target);
+}
+
+// Shows the ERV's mode and speed on the fan when they change. In Standby the last speed is kept, like any
+// other fan, so an assistant that restores "the last speed" on power-on gets the right one.
+void BroanErvProxy::publish_fan_() {
+  if (!this->mode_known()) return;
+  const uint8_t mode = this->get_selected_mode_byte();
+  if (mode == 0) return;
+  if (is_normal_mode(mode) && mode != this->last_normal_mode_) {
+    this->last_normal_mode_ = mode;
+    if (this->fan_ != nullptr) this->last_mode_pref_.save(&this->last_normal_mode_);
+  }
+  if (this->fan_ == nullptr) return;
+
+  const bool on = mode != 0x01;
+  int percent = this->pub_fan_percent_;
+  if (on || percent == 0) {
+    uint8_t level = this->get_fan_speed_level();
+    if (!on) level = this->last_normal_mode_ == 0x0A ? 3 : (this->last_normal_mode_ == 0x0B ? 2 : 1);
+    percent = level >= 3 ? 100 : (level == 2 ? 66 : 33);
+  }
+  const char *preset = nullptr;
+  for (const auto &p : FAN_PRESETS)
+    if (p.byte == mode) preset = p.name;
+  if (this->fan_shown_ && on == this->pub_fan_on_ && percent == this->pub_fan_percent_ && preset == this->pub_fan_preset_)
+    return;
+  this->fan_shown_ = true;
+  this->pub_fan_on_ = on;
+  this->pub_fan_percent_ = percent;
+  this->pub_fan_preset_ = preset;
+  this->fan_->show(on, percent, preset);
+}
+
 // Runs every loop: sends commands whose 400 ms wait is over, and publishes the ERV's values to the
 // controls when they change (checked every 250 ms). Nothing is published until the ERV itself has
 // reported the value, so no built-in starting value ever reaches HA.
@@ -1522,8 +1658,11 @@ void BroanErvProxy::controls_tick_(uint32_t now) {
     }
   }
 
+  if (this->pending_fan_ != FanCommand::NONE && now - this->pending_fan_since_ms_ >= 400) this->apply_fan_command_(now);
+
   if (now - this->last_controls_pub_ms_ < 250) return;
   this->last_controls_pub_ms_ = now;
+  this->publish_fan_();
 
   auto publish_number = [](ErvNumber *n, float &last, float v) {
     if (n == nullptr || std::isnan(v) || v == last) return;

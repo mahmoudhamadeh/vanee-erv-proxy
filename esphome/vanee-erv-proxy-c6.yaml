@@ -191,6 +191,11 @@ broan_erv_proxy:
 
   # Controls. The component publishes the ERV's values when they change and sends your changes in the
   # same multi-register sequences the wall screen uses. Nothing shows until the ERV has reported it.
+  # One fan for the HA fan card, Matter and Google Home: on/off, Low / Med / High (33 / 66 / 100 %) and the
+  # presets auto (SMART), intermittent, away and turbo. "On" returns to the last normal mode.
+  fan:
+    name: "ERV Fan"
+    id: erv_fan
   # Operating mode: only the modes you can pick on the screen; automatic states (starting up,
   # dehumidifying, humidistat hold) show in "ERV Status". A new mode is sent 400 ms after the last pick.
   mode_select:
@@ -358,7 +363,7 @@ binary_sensor:
       return id(erv_proxy).fan_speed_adjustable();
 
   # ON = the proxy is in the path AND the ERV is answering. OFF during a bypass, an update, the
-  # first seconds after boot and an ERV communication fault. HA's fan.erv uses it for availability,
+  # first seconds after boot and an ERV communication fault. HA's fan.erv package uses it for availability,
   # so Google shows the ERV offline instead of accepting commands that would go nowhere.
   - platform: template
     name: "ERV Proxy Link"

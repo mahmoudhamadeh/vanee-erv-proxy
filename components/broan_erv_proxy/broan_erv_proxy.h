@@ -4,6 +4,7 @@
 #include "esphome/core/hal.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
+#include "esphome/core/preferences.h"
 #include "esphome/components/uart/uart.h"
 #include "esphome/components/sensor/sensor.h"
 
@@ -77,10 +78,13 @@ class BroanErvProxy : public Component {
   void set_intermittent_minutes_number(ErvNumber *n) { this->intermittent_minutes_number_ = n; }
   void set_humidity_setpoint_number(ErvNumber *n) { this->humidity_setpoint_number_ = n; }
   void set_turbo_hours_number(ErvNumber *n) { this->turbo_hours_number_ = n; }
+  void set_fan(ErvFan *f) { this->fan_ = f; }
 
   // Called by ErvSelect / ErvNumber when the user changes a value in HA.
   void on_select_control(ErvControl what, const std::string &option);
   void on_number_control(ErvControl what, float value);
+  // From ErvFan. on: 1 / 0, -1 = not given. percent: 0 = not given. preset: nullptr = not given.
+  void on_fan_control(int on, int percent, const char *preset);
 
   // Mode options in the order the select shows them, and their mode bytes.
   static const char *mode_option(uint8_t mode_byte);
@@ -234,6 +238,7 @@ class BroanErvProxy : public Component {
   ErvNumber *intermittent_minutes_number_{nullptr};
   ErvNumber *humidity_setpoint_number_{nullptr};
   ErvNumber *turbo_hours_number_{nullptr};
+  ErvFan *fan_{nullptr};
   // Last values published to the controls (so only changes go out).
   std::string pub_mode_, pub_humidity_control_;
   float pub_fan_speed_{NAN}, pub_int_minutes_{NAN}, pub_hum_setpoint_{NAN}, pub_turbo_hours_{NAN};
@@ -242,6 +247,22 @@ class BroanErvProxy : public Component {
   uint8_t pending_mode_{0};
   uint8_t pending_fan_speed_{0};
   uint32_t pending_since_ms_{0};
+  // Fan command waiting 400 ms. A newer one replaces it, except that a plain "on" never hides a speed or
+  // preset, so "on" followed at once by a speed (as Matter sends it) is handled as one request.
+  enum class FanCommand : uint8_t { NONE, OFF, ON, SPEED, PRESET };
+  FanCommand pending_fan_{FanCommand::NONE};
+  uint8_t pending_fan_value_{0};          // SPEED: level 1-3. PRESET: mode byte
+  uint32_t pending_fan_since_ms_{0};
+  // Last normal mode (Intermittent, Continuous or SMART): what "on" returns to. Kept across restarts.
+  uint8_t last_normal_mode_{0x11};
+  ESPPreferenceObject last_mode_pref_;
+  // Set when a plain "on" started the ERV. For 6 s the first speed or preset still belongs to that "on".
+  bool fan_just_on_{false};
+  uint32_t fan_on_ms_{0};
+  bool fan_shown_{false};                 // false = publish again even if nothing changed
+  bool pub_fan_on_{false};
+  int pub_fan_percent_{0};
+  const char *pub_fan_preset_{nullptr};
   uint32_t fan_speed_snap_back_ms_{0};   // when to republish the real speed after a refused change
 
   std::map<uint16_t, RegisterRecord> regs_;
@@ -463,6 +484,9 @@ class BroanErvProxy : public Component {
 
   void publish_sensors_();
   void controls_tick_(uint32_t now);
+  void load_last_mode_();
+  void apply_fan_command_(uint32_t now);
+  void publish_fan_();
 
   // Publish NAN (unknown) on every native sensor that currently shows a value.
   void publish_unknown_();

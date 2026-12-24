@@ -367,6 +367,7 @@ struct TestProxy : BroanErvProxy {
   using BroanErvProxy::bus_a_initial_sweep_done_;
   using BroanErvProxy::bus_a_write_queue_;
   using BroanErvProxy::bus_b_cycles_;
+  using BroanErvProxy::load_last_mode_;
   using BroanErvProxy::regs_;
   using BroanErvProxy::write_retries_;
   using BroanErvProxy::writes_dropped_;

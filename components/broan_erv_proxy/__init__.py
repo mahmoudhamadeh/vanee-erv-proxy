@@ -1,6 +1,6 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
-from esphome.components import number, select, sensor, uart
+from esphome.components import fan, number, select, sensor, uart
 from esphome.const import (
     CONF_ID,
     DEVICE_CLASS_DURATION,
@@ -13,7 +13,7 @@ from esphome.const import (
 )
 
 DEPENDENCIES = ["uart"]
-AUTO_LOAD = ["sensor", "select", "number"]
+AUTO_LOAD = ["sensor", "select", "number", "fan"]
 
 UNIT_CUBIC_FEET_PER_MINUTE = "ft³/min"
 
@@ -34,6 +34,7 @@ CONF_FAN_SPEED = "fan_speed"
 CONF_INTERMITTENT_MINUTES = "intermittent_minutes"
 CONF_HUMIDITY_SETPOINT = "humidity_setpoint"
 CONF_TURBO_HOURS = "turbo_hours"
+CONF_FAN = "fan"
 
 # Same order and names as the select options the ERV's modes map to (see MODE_OPTIONS in the C++).
 MODE_OPTIONS = [
@@ -47,11 +48,14 @@ MODE_OPTIONS = [
     "Away",
 ]
 HUMIDITY_OPTIONS = ["Off", "Dehumidify", "Humidistat"]
+# Must match FAN_PRESETS in the C++. "auto" is what Matter bridges map to the Auto fan mode.
+FAN_PRESETS = ["auto", "intermittent", "away", "turbo"]
 
 broan_proxy_ns = cg.esphome_ns.namespace("broan_erv_proxy")
 BroanErvProxy = broan_proxy_ns.class_("BroanErvProxy", cg.Component)
 ErvSelect = broan_proxy_ns.class_("ErvSelect", select.Select)
 ErvNumber = broan_proxy_ns.class_("ErvNumber", number.Number)
+ErvFan = broan_proxy_ns.class_("ErvFan", fan.Fan)
 ErvControl = broan_proxy_ns.enum("ErvControl", is_class=True)
 
 # config key -> (ErvControl value, min, max, step) for the numbers
@@ -114,6 +118,7 @@ CONFIG_SCHEMA = cv.Schema(
             accuracy_decimals=0,
             state_class=STATE_CLASS_MEASUREMENT,
         ),
+        cv.Optional(CONF_FAN): fan.fan_schema(ErvFan, icon="mdi:hvac", default_restore_mode="NO_RESTORE"),
         cv.Optional(CONF_MODE_SELECT): select.select_schema(ErvSelect, icon="mdi:hvac"),
         cv.Optional(CONF_HUMIDITY_CONTROL): select.select_schema(ErvSelect, icon="mdi:water-percent-alert"),
         cv.Optional(CONF_FAN_SPEED): number.number_schema(ErvNumber, icon="mdi:fan"),
@@ -162,6 +167,12 @@ async def to_code(config):
     if CONF_FILTER_LIFE in config:
         sens = await sensor.new_sensor(config[CONF_FILTER_LIFE])
         cg.add(var.set_filter_life_sensor(sens))
+
+    if CONF_FAN in config:
+        erv_fan = await fan.new_fan(config[CONF_FAN])
+        fan.set_preset_modes(erv_fan, FAN_PRESETS)
+        cg.add(erv_fan.set_parent(var))
+        cg.add(var.set_fan(erv_fan))
 
     if CONF_MODE_SELECT in config:
         sel = await select.new_select(config[CONF_MODE_SELECT], options=MODE_OPTIONS)
