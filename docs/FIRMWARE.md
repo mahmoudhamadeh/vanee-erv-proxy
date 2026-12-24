@@ -7,7 +7,7 @@ The component lives in `components/broan_erv_proxy/`:
 | `broan_erv_proxy.h` / `.cpp` | `BroanErvProxy`, the ESPHome `Component` with `loop()`: bus engines, cache, write queue, sensors, controls | Declared by `broan_erv_proxy:` in YAML |
 | `erv_comm_watchdog.h` | `ErvCommWatchdog`, pure logic, no I/O | YAML `globals` + 1 s `interval` |
 | `nest_vent_controller.h` | `NestVentController`, pure logic, no I/O | YAML `globals` + 10 s `interval` + `nest_apply` script |
-| `erv_entities.h` | `ErvSelect`, `ErvNumber`: native select and number controls | Keys under `broan_erv_proxy:` in YAML |
+| `erv_entities.h` | `ErvFan`, `ErvSelect`, `ErvNumber`: native fan, select and number controls | Keys under `broan_erv_proxy:` in YAML |
 | `rx_fifo.h` | `RxFifo`, the fixed-capacity receive buffer of each bus | `BroanErvProxy` |
 | `__init__.py` | Config schema and code generation | ESPHome |
 
@@ -120,6 +120,21 @@ fault, ok.
 | MED (`0x0B`) | between bands | at or above 6 °C → HIGH; below -11 °C → LOW |
 | LOW (`0x09`) | below -10 °C at first decision | at or above -9 °C → MED |
 
+**Summer band** on hot or humid days, with the same ±1 °C hysteresis. The lower of the winter and summer
+speeds applies.
+
+| At most | Outdoor temperature | or outdoor dew point |
+| --- | --- | --- |
+| MED | from 28 °C | from 18 °C |
+| LOW | from 32 °C | from 21 °C |
+
+- Dew point is used rather than relative humidity because it measures how much moisture the air brings in;
+  the same 80 % is dry air at 10 °C and muggy air at 26 °C.
+- Both values come from a Home Assistant weather entity (`weather_entity` at the top of the device YAML,
+  attributes `temperature` and `dew_point`). The ERV itself has no outdoor humidity reading.
+- After 2 hours without Home Assistant, or without a weather entity, only temperature is used, estimated
+  from the intake reading. That estimate extrapolates winter data and has not been checked in summer.
+
 **Rules:**
 
 - Call ON: Continuous at the band speed. Call OFF: Standby (`0x01`).
@@ -176,6 +191,15 @@ duration are native ESPHome select and number entities (`ErvSelect`, `ErvNumber`
   speed 300 ms later, so the HA slider snaps back.
 - The entity names are the same as the earlier template entities, so Home Assistant keeps the same
   entity IDs.
+
+## Native fan
+
+`ErvFan` (key `fan`) turns Home Assistant fan requests into ERV modes and shows the ERV's mode as a fan. The
+rules are in [The fan](HOME_ASSISTANT.md#the-fan). One request at a time waits 400 ms; a newer one replaces
+it, except that a plain "on" never hides a waiting speed or preset. Requests use the same
+`write_mode_from_ha()` and `write_fan_speed_from_ha()` sequences as the other controls. The last normal mode
+is stored in flash only when it changes. The fan never restores a state at boot, so a restart sends nothing
+to the ERV.
 
 ## Receive buffers
 

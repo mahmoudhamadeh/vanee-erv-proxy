@@ -1,7 +1,7 @@
 # Home Assistant integration
 
 Home Assistant sees one ESPHome device, **VanEE ERV Proxy** (node `vanee-erv-proxy`). The
-optional package wraps its controls into a single `fan.erv` for Google Home.
+**ERV Fan** entity combines power, speed and presets for Google Home.
 
 ## ESPHome entities
 
@@ -9,6 +9,7 @@ optional package wraps its controls into a single `fan.erv` for Google Home.
 
 | Entity | Type | Notes |
 | --- | --- | --- |
+| ERV Fan | fan | On/off, Low / Med / High, presets auto, intermittent, away, turbo. See [The fan](#the-fan) |
 | ERV Operating Mode | select | Standby (OFF), Intermittent (Timer), Continuous (LOW/MED/HIGH), Turbo / Override, SMART / Auto, Away. 400 ms debounce |
 | ERV Fan Speed | number 1-3, slider | Works in Intermittent and Continuous. In other modes the change is ignored and the slider snaps back |
 | ERV Intermittent Mins Per Hour | number 10-55 | |
@@ -81,42 +82,43 @@ through an ESP reboot instead of showing built-in defaults.
 9. Normal (any selectable mode)
 10. Unknown (0xXX)
 
-## The `fan.erv` package
+## The fan
 
-File: `home-assistant/packages/erv_google_home.yaml`. Install it in `/config/packages/` and enable
-packages in `configuration.yaml`:
+**ERV Fan** is one native fan entity on the ESP (`fan:` under `broan_erv_proxy:`), for the HA fan card and
+voice assistants. It needs no template package, helper sensors or scripts in Home Assistant.
 
-```yaml
-homeassistant:
-  packages: !include_dir_named packages
-```
-
-### What it creates
-
-| Entity | Purpose |
-| --- | --- |
-| `sensor.erv_entity_resolver` | Finds the ESPHome entities by device ID, with a fallback to `integration_entities('esphome')` and regex; mirrors the operating mode so triggers use a fixed entity ID |
-| `sensor.erv_last_mode` | Last normal mode (Intermittent, Continuous, SMART), used when turning on from Standby |
-| `sensor.erv_last_power_on` | Timestamp of the last exit from Standby; a 6 s window groups Matter's "on" with the speed that follows |
-| `sensor.erv_filter_life` | Filter life % for Matter, falling back to days / 90 |
-| `fan.erv` | The unified fan |
-| `script.erv_fan_command` | Queued (max 10) command runner that waits for the ESP to confirm each step |
-
-Before installing, change the device ID `c7c7559f19f01894241dac422015dc42` in the resolver to your own
-ERV device ID (Settings → Devices → the ERV → the ID in the URL), or rely on the fallback.
-
-### Behaviour
-
-- **Speed zones:** `speed_count: 100`, so Matter passes raw slider percentages. 0-1 % Off, 2-33 % Low,
-  34-67 % Med (Google's "medium" arrives as 67 %), 68-100 % High. The fan reports 0 / 33 / 66 / 100.
-- **Presets:** `auto` (SMART), `intermittent`, `away`, `turbo`.
+- **Speed zones:** 100 speed steps, so Matter passes raw slider percentages. 1 % Off, 2-33 % Low, 34-67 %
+  Med (Google's "medium" arrives as 67 %), 68-100 % High. The fan reports 33 / 66 / 100.
+- **Presets:** `auto` (SMART), `intermittent`, `away`, `turbo`. Continuous modes show no preset.
 - A speed change while in Intermittent stays in Intermittent and changes its speed. Any other speed
   change switches to Continuous at that speed.
-- Turning on without a speed restores `sensor.erv_last_mode`. Turning on into SMART just ensures SMART.
-- Every step waits up to 5 s for the ESP to confirm (15 s with `continue_on_timeout: false` when entering
-  Intermittent before setting its speed).
-- **Availability:** unavailable while the mode is unknown or ERV Proxy Link is off (bypass, OTA, boot,
-  fault), so Google shows the ERV offline instead of accepting commands that go nowhere.
+- Turning on without a speed returns to the last normal mode (Intermittent, Continuous or SMART). The ESP
+  keeps it in flash; with nothing remembered it is SMART.
+- Commands wait 400 ms, so a dragged slider sends only its last position. A speed or preset that arrives
+  within 6 s of a plain "on" belongs to that "on": Matter sends the two separately. Turning on into SMART
+  stays in SMART, because the ERV picks the speed there.
+- In Standby the fan is off and keeps its last speed.
+- **While the proxy is off the buses** (bypass, update, communication fault) the fan keeps its last state and
+  refuses commands. ESPHome cannot mark a single entity unavailable, so use **ERV Proxy Link** to see
+  this. The whole device is unavailable only while the ESP itself is offline.
+
+### Moving from the `erv_google_home.yaml` package
+
+Earlier versions built `fan.erv` from templates with
+[`erv_google_home.yaml`](../home-assistant/packages/erv_google_home.yaml). Both fans can exist side by side,
+so test the native one first. Then give it the old entity ID, so everything that uses `fan.erv` keeps
+working:
+
+1. Flash the firmware and test **ERV Fan** in Home Assistant.
+2. Stop Matter Hub, so it never sees `fan.erv` missing.
+3. Remove `erv_google_home.yaml` from `/config/packages/` and restart Home Assistant.
+4. In Settings → Devices & services → Entities, delete the leftover `fan.erv` and `sensor.erv_filter_life`
+   (they show as no longer provided). Their IDs stay taken until this is done.
+5. Change the native fan's entity ID to `fan.erv`, and the ESP's **ERV Filter Life** to
+   `sensor.erv_filter_life`.
+6. Start Matter Hub.
+
+Matter Hub selects and maps entities by entity ID, so with the same two IDs its settings do not change.
 
 ## Google Home bridge (pick one, never both)
 
@@ -124,13 +126,13 @@ ERV device ID (Settings → Devices → the ERV → the ID in the URL), or rely 
 | --- | --- | --- |
 | Exposed as | One "Air Purifier" named VanEE ERV | Fan with modes |
 | Controls | Power, Low/Med/High slider, Auto | On/off, speeds 1-3, all presets |
-| Filter life | Yes (Filter Life Sensor = `sensor.erv_filter_life`) | No |
+| Filter life | Yes (Filter Life Sensor = the ESP's ERV Filter Life) | No |
 | Intermittent, Away, Turbo | HA and wall screen only | Yes, as modes |
-| Settings | Map only `fan.erv`; slider debounce 1,500 ms; "restore last speed on power-on" | Expose only `fan.erv` |
+| Settings | Map only the ERV Fan as Air Purifier; slider debounce 1,500 ms; "restore last speed on power-on" | Expose only the ERV Fan |
 
 ## Suggested automations
 
-Not part of the package yet (see [Roadmap](ROADMAP.md)):
+Not included (see [Roadmap](ROADMAP.md)):
 
 - Notify when **ERV Communication** turns on.
 - Notify when **ERV Proxy Link** has been off for more than 5 minutes while Proxy Bypass is off.

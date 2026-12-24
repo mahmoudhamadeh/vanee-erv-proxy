@@ -17,7 +17,7 @@ failure never leaves the house without ventilation control.
 ```mermaid
 flowchart LR
     GH[Google Home] -->|Matter| MH[Matter Hub add-on]
-    MH --> HA[Home Assistant<br/>fan.erv package]
+    MH --> HA[Home Assistant<br/>ERV Fan entity]
     HA <-->|ESPHome native API<br/>Wi-Fi| ESP
     NEST[Nest thermostat<br/>AQ+ 24 VAC call] --> OM[Omron G7L relay<br/>dry contact] --> ESP
     subgraph ESP[AtomS3 Lite ESP32-S3: broan_erv_proxy]
@@ -65,10 +65,10 @@ How the validated parts were checked is in [Validation](docs/VALIDATION.md).
 | [`esphome/vanee-erv-proxy.yaml`](esphome/vanee-erv-proxy.yaml) | Device configuration for the main hardware (entities, scripts, watchdog, Nest logic) |
 | [`esphome/vanee-erv-proxy-c6.yaml`](esphome/vanee-erv-proxy-c6.yaml) | Device configuration for the custom ESP32-C6 PCB |
 | [`esphome/secrets.example.yaml`](esphome/secrets.example.yaml) | Template for the secrets the YAML expects |
-| [`home-assistant/packages/erv_google_home.yaml`](home-assistant/packages/erv_google_home.yaml) | HA package: unified `fan.erv` entity for Google Home / Matter |
+| [`home-assistant/packages/erv_google_home.yaml`](home-assistant/packages/erv_google_home.yaml) | Earlier template `fan.erv` package, replaced by the native ERV Fan entity |
 | [`hardware/m5stack-build/enclosure/`](hardware/m5stack-build/enclosure) | 3D-printed housings for the main hardware |
 | [`hardware/c6-pcb-rev2/`](hardware/c6-pcb-rev2) | Custom PCB: KiCad project, Gerbers, BOM, schematic, assembly guide, 3D-printed enclosure |
-| [`tests/cpp/`](tests/cpp) | C++ unit tests for the component (163 checks, run in CI) |
+| [`tests/cpp/`](tests/cpp) | C++ unit tests for the component (217 checks, run in CI) |
 | [`tools/`](tools) | Python protocol library, bus sniffer, PC ERV emulator / proxy, and tests |
 | [`docs/`](docs) | Full documentation (below) |
 
@@ -80,7 +80,7 @@ How the validated parts were checked is in [Validation](docs/VALIDATION.md).
 | [Hardware](docs/HARDWARE.md) | Main build (M5Stack) and alternative build (custom ESP32-C6 PCB and enclosure): BOMs, pinouts, wiring, fail-safe, Nest input, power |
 | [Protocol](docs/PROTOCOL.md) | Broan RS-485 frame format, token passing, register map, mode bytes, write sequences |
 | [Firmware](docs/FIRMWARE.md) | Component internals: poll priority, WriteGroup, WriteGuard, seeds, watchdog, Nest controller |
-| [Home Assistant](docs/HOME_ASSISTANT.md) | Entities, ERV Status logic, `fan.erv` package, Google Home bridge options |
+| [Home Assistant](docs/HOME_ASSISTANT.md) | Entities, ERV Status logic, the fan, Google Home bridge options |
 | [Installation](docs/INSTALLATION.md) | Step-by-step build, flash and commissioning |
 | [Operations](docs/OPERATIONS.md) | Day-to-day use, logs, bypass, OTA, troubleshooting |
 | [PC tools](docs/TOOLS.md) | Sniffer, emulator and tests used to decode the protocol and prototype the proxy |
@@ -102,8 +102,7 @@ How the validated parts were checked is in [Validation](docs/VALIDATION.md).
 
 3. Copy `esphome/vanee-erv-proxy.yaml`, adjust `external_components`, fill `secrets.yaml`, then flash by USB
    the first time.
-4. Adopt the device in Home Assistant, then optionally install the package in
-   `home-assistant/packages/` and map `fan.erv` in Matter Hub.
+4. Adopt the device in Home Assistant, then optionally map **ERV Fan** in Matter Hub for Google Home.
 
 Full steps, including first-boot checks, are in [Installation](docs/INSTALLATION.md).
 

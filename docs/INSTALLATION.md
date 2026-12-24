@@ -84,10 +84,11 @@ registers, your unit differs from the reference unit: keep "Just a sensor in HA"
 
 1. Adopt the device in Settings → Devices & services → ESPHome (enter the encryption key).
 2. Leave "Allow the device to perform Home Assistant actions" off; it is not needed.
-3. Optional: install `home-assistant/packages/erv_google_home.yaml` (see
-   [Home Assistant](HOME_ASSISTANT.md)), restart, then map `fan.erv` in Matter Hub.
+3. Optional, Google Home: map **ERV Fan** as an Air Purifier in Matter Hub, with **ERV Filter Life** as its
+   filter sensor (see [Home Assistant](HOME_ASSISTANT.md#google-home-bridge-pick-one-never-both)).
 4. Optional, Nest: wire the Omron G7L, set the Nest's AQ+ ventilation with "requires the fan" off, check
-   that **Nest Wants Ventilation** follows the Nest, then select **Nest in charge**.
+   that **Nest Wants Ventilation** follows the Nest, then select **Nest in charge**. Set `weather_entity` at the
+   top of the device YAML to a weather entity with a dew point (Met.no has one) for the summer band.
 
 ## 6. Acceptance checks
 

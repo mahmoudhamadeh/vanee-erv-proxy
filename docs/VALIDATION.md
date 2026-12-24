@@ -13,7 +13,7 @@ screen by reading the full logs.
 | Direct-wired baseline | Screen wired straight to the ERV in SMART and Intermittent | Confirmed which screen behaviours are native, not proxy artifacts |
 | Bypass and OTA | Repeated bypass toggles, OTA updates, power loss, simulated ERV faults | Buses quiet 12-22 ms before relay drop; 17 unpolled registers re-read on reconnect; no VTTOUCHW Error 1; status and link sensors correct |
 | Nest and Google Home | Live Nest call transitions, Google app and voice | Call ON → Continuous HIGH, OFF → Standby within 1.0-2.3 s; "Auto", "High", "Medium" and slider zones map correctly |
-| C++ unit tests ([`tests/cpp/`](../tests/cpp)) | The component compiled on a PC with stub ESPHome headers, against a simulated ERV and wall screen wired through simulated fail-safe relays | 163 checks, all passing in CI: Nest controller (49), watchdog (19), Bus A (29), Bus B (19), relay link and bypass (30), native controls (12), receive buffer (5) |
+| C++ unit tests ([`tests/cpp/`](../tests/cpp)) | The component compiled on a PC with stub ESPHome headers, against a simulated ERV and wall screen wired through simulated fail-safe relays | 217 checks, all passing in CI: Nest controller (62), watchdog (19), Bus A (29), Bus B (19), relay link and bypass (30), native controls (13), native fan (40), receive buffer (5) |
 | ESPHome compile (CI) | Both device configs compiled with ESPHome 2026.11.2 on every push | Passing |
 | ESPHome host build + HA | Native host build on a virtual serial port, HA 2026.2 with 1.2 s delayed stand-ins | 18 host checks (no seed leaks, retries, 5 s fault, 1 min retry); 41 package checks (Matter "on + speed" in every mode); `esphome config` clean |
 | Seed check | All 61 seeds against the ERV | 0 differences |
@@ -41,6 +41,7 @@ component in the repository. Each program is one area:
 | `test_bus_a` | Heartbeat, read priority, write groups, retries, stale-command expiry, write guard, faults on the ERV side |
 | `test_bus_b` | Discovery, token handling, cache answers, cache-miss holds, screen writes |
 | `test_link` | Boot delay, relay up and down, bypass, re-sync after bypass, end to end |
+| `test_fan` | Native fan: reported state, speed zones, presets, power-on behaviour, off-bus refusal, remembered mode |
 | `test_controls` | Native select and number controls: publishing, 400 ms send delay, fan-speed snap-back |
 | `test_rx_fifo` | The receive buffer: order, consumption, compaction, capacity |
 

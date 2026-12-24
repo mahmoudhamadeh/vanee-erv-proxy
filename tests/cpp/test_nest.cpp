@@ -209,5 +209,50 @@ int main() {
     CHECK(c.decide(t, true, true, 0, false) == 0, "ERV mode not known yet (0) -> waits");
     CHECK(c.decide(t + 10 * S, true, false, STANDBY, false) == MED, "mode known -> the waiting call is applied");
   }
+  section("Summer band (hot or humid days)");
+  {
+    // Speed chosen on a call edge for a given weather, with a mild intake reading already learned.
+    auto pick = [](float temp, float dew) {
+      C c; uint8_t mode = STANDBY; uint32_t t = 0;
+      ticks(c, t, 3 * M, false, mode, 18.0f, 80);
+      c.set_weather(temp, dew);
+      return c.decide(t, true, true, mode, false);
+    };
+    CHECK(pick(22, 12) == HIGH, "22 C, dew point 12 C -> HIGH");
+    CHECK(pick(28, 12) == MED, "28 C and dry -> MED");
+    CHECK(pick(33, 12) == LOW, "33 C and dry -> LOW");
+    CHECK(pick(24, 18) == MED, "24 C but humid (dew point 18 C) -> MED");
+    CHECK(pick(26, 22) == LOW, "26 C and muggy (dew point 22 C) -> LOW");
+    CHECK(pick(NAN, NAN) == HIGH, "no weather, mild intake reading -> HIGH");
+    CHECK(pick(27.9f, 17.9f) == HIGH, "just below both limits -> HIGH");
+  }
+  {
+    C c; uint8_t mode = STANDBY; uint32_t t = 0;
+    ticks(c, t, 3 * M, false, mode, 18.0f, 80);
+    c.set_weather(25, 15);
+    mode = c.decide(t, true, true, mode, false);
+    c.set_weather(25, 18.5f);
+    CHECK(ticks(c, t, 10 * M, true, mode, 18.0f, 80).empty() && mode == HIGH, "dew point 18.5 C during a call: still HIGH (hysteresis)");
+    c.set_weather(25, 19.2f);
+    ticks(c, t, 10 * M, true, mode, 18.0f, 80);
+    CHECK(mode == MED, "19.2 C -> MED");
+    c.set_weather(25, 17.5f);
+    CHECK(ticks(c, t, 10 * M, true, mode, 18.0f, 80).empty() && mode == MED, "back to 17.5 C: still MED");
+    c.set_weather(25, 16.8f);
+    ticks(c, t, 10 * M, true, mode, 18.0f, 80);
+    CHECK(mode == HIGH, "16.8 C -> HIGH again");
+  }
+  {
+    C c; uint8_t mode = STANDBY; uint32_t t = 0;
+    c.set_weather(-15, -18);
+    ticks(c, t, 3 * M, false, mode, -15.0f, 80);
+    CHECK(c.decide(t, true, true, mode, false) == LOW, "winter band is unchanged with weather available (-15 C -> LOW)");
+  }
+  {
+    C c; uint8_t mode = STANDBY; uint32_t t = 0;
+    ticks(c, t, 3 * M, false, mode, 27.3f, 80);
+    CHECK(c.decide(t, true, true, mode, false) == LOW, "without weather: intake 27.3 C means about 32 C outside -> LOW");
+  }
+
   return finish("Nest controller");
 }

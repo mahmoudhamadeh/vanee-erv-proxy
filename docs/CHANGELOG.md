@@ -4,6 +4,7 @@ Newest first.
 
 | Version | Change |
 | --- | --- |
+| 1.8.0 | Native ERV Fan entity (speed zones, presets, power-on behaviour), replacing the `erv_google_home.yaml` template package; migration steps. Summer band for "Nest in charge": lower speed on hot or humid days |
 | 1.7.1 | `0x0120` is no longer predicted on mode writes (it is not a mode mirror); protocol notes for `0x0220`, `0x0620`, `0x0820` |
 | 1.7.0 | Refactor: component split into files, fixed-capacity receive buffers, native select and number controls (same entity IDs), CI compile of both configs |
 | 1.6.0 | Mode byte reads 0 (unknown) until the ERV reports it; screen token-accept time sensor; register dump prints long values in full |

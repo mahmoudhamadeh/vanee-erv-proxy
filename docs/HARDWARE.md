@@ -239,7 +239,7 @@ None of the used pins is an ESP32-C6 strapping pin (GPIO8, 9, 15).
 
 - `esp32: variant: esp32c6`, board `esp32-c6-devkitc-1`, 4 MB flash, ESP-IDF.
 - Node name `erv-proxy-c6`. Entity names are unchanged, but Home Assistant sees a new device, so entity
-  IDs and history do not carry over automatically. Update the device ID in the `fan.erv` package resolver.
+  IDs and history do not carry over automatically.
 - UARTs use `flow_control_pin` for DE and an RX pull-up (the MAX3485 receiver is off while transmitting,
   so no TX echoes arrive; `Echo:0` is normal).
 - LINK on GPIO0; Nest input on GPIO1 (no GPIO39 local ground any more).

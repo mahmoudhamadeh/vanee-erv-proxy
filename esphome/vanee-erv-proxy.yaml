@@ -1,3 +1,7 @@
+substitutions:
+  # Home Assistant weather entity with "temperature" and "dew_point" attributes, for the summer band.
+  weather_entity: weather.home
+
 esphome:
   name: vanee-erv-proxy
   friendly_name: "VanEE ERV Proxy"
@@ -218,6 +222,18 @@ sensor:
     update_interval: 60s
     entity_category: ""
 
+  # Outdoor temperature and dew point from Home Assistant, only for "Nest in charge" on hot or humid days.
+  - platform: homeassistant
+    id: weather_temp
+    entity_id: ${weather_entity}
+    attribute: temperature
+    internal: true
+  - platform: homeassistant
+    id: weather_dew_point
+    entity_id: ${weather_entity}
+    attribute: dew_point
+    internal: true
+
   # ESP internals (Diagnostic card): free heap, largest free block, longest loop time.
   - platform: debug
     free:
@@ -277,6 +293,7 @@ select:
   # What the Nest's ventilation call does. "Just a sensor in HA" only reports it.
   # "Nest in charge": while the Nest calls, Continuous at a speed set by the outdoor temperature
   # (>= 5 C HIGH, 5..-10 C MED, below -10 C LOW); Standby when it stops. Defrost is never cut short.
+  # Hot or humid days lower it too: MED from 28 C or dew point 18 C, LOW from 32 C or dew point 21 C.
   # (Logic: NestVentController in nest_vent_controller.h.)
   - platform: template
     name: "Nest Ventilation Behavior"
@@ -561,6 +578,18 @@ interval:
   - interval: 10s
     then:
       - lambda: |-
+          // Weather for the summer band. After 2 h without Home Assistant it is too old: feed nothing
+          // (NAN) and the controller falls back to the intake temperature.
+          static uint32_t weather_ok_ms = 0;
+          static bool weather_ok = false;
+          if (api::global_api_server != nullptr && api::global_api_server->is_connected()) {
+            weather_ok = true;
+            weather_ok_ms = millis();
+          } else if (millis() - weather_ok_ms > 7200000) {
+            weather_ok = false;
+          }
+          id(nest_ctl).set_weather(weather_ok ? id(weather_temp).state : NAN,
+                                   weather_ok ? id(weather_dew_point).state : NAN);
           // While bypassed the sensors are frozen at their last values: feed nothing (NAN), so the
           // 2-minute airflow timer restarts once the proxy is back on the buses.
           if (!id(erv_proxy).is_link_active()) {

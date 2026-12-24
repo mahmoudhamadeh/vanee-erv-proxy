@@ -1,4 +1,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
+# REPLACED by the native "ERV Fan" entity of the ESP firmware. Kept for firmware without it.
+# To move over, see "Moving from the erv_google_home.yaml package" in docs/HOME_ASSISTANT.md.
+#
 # ERV → Google Home as ONE device: fan.erv
 #
 # Google Home has no Matter "Mode Select", so the ESPHome select/number entities

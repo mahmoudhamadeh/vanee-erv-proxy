@@ -24,6 +24,9 @@ Planned improvements, grouped by what they touch.
 ## Home Assistant
 
 - [ ] Alerts: ERV Communication, link off > 5 min, filter < 10 %, airflow imbalance > 15 CFM
+- [ ] Tune the summer band limits after the first hot weeks, and check its intake-temperature fallback
+- [ ] Correct the intake temperature for the room difference instead of a fixed -3.1 °C (it reads about 2 °C
+      high at -3 °C outside and about 0.6 °C low at 9 °C)
 - [ ] Optional minimum ventilation between Nest calls (Intermittent instead of Standby)
 - [ ] Decide on automatic bypass when Wi-Fi drops (only relevant in "Just a sensor in HA")
 
@@ -31,7 +34,7 @@ Planned improvements, grouped by what they touch.
 
 - [x] Split the header into `.h` / `.cpp`; move `NestVentController` and `ErvCommWatchdog` to their own files
 - [x] Native C++ select and number entities (no template polling, same entity IDs)
-- [ ] Native fan entity on the ESP (would replace the `fan.erv` template package)
+- [x] Native fan entity on the ESP, replacing the `fan.erv` template package
 - [x] Fixed-capacity receive buffers instead of front-erased vectors
 - [x] `get_current_mode_byte()` returns 0 when unknown instead of `0x08`
 - [x] `0x0120` is not a mode mirror (reads `00` in every mode): no longer predicted on mode writes
