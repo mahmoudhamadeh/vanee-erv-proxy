@@ -5,7 +5,7 @@
 //   - No antenna hole, no USB-C hole
 //   - Split U-slot on -Y wall (X = 7.80..56.80 mm) closed flush by Wall Base lip
 //   - 2x Ø3.20 mm LED viewing holes + internal anti-bleed light shrouds at
-//     D3 PWR (47.77, 55.50) and D4 BYPASS (47.77, 50.00)
+//     D3 PWR (47.37, 56.70) and D4 BYPASS (47.37, 51.30)
 // ============================================================================
 
 /* [Configuration] */
@@ -45,11 +45,11 @@ tongue_z_top = 1.80;
 tongue_gap   = 0.15;
 
 /* [D3 (PWR) & D4 (BYPASS) LED Holes & Anti-Bleed Shrouds] */
-led_x          = 47.77;
-led_pwr_y      = 55.50;
-led_byp_y      = 50.00;
+led_x          = 47.37;
+led_pwr_y      = 56.70;
+led_byp_y      = 51.30;
 led_hole_d     = 3.20;
-led_shroud_od  = 6.20;
+led_shroud_od  = 5.20; // Clears the standing resistors R16 and R17
 led_shroud_z0  = 7.60;
 
 /* [Proven V2 PLA+ Screw Stem & Counterbore Specs] */

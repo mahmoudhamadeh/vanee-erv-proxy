@@ -4,6 +4,7 @@ Newest first.
 
 | Version | Change |
 | --- | --- |
+| 1.9.0 | Custom PCB rev 2.3: separate drives for the bypass and the transceivers (never closed together), surge protection on both buses, 12 V and the Nest input, test header. Matching C6 device YAML and front cover |
 | 1.8.1 | Removed the `erv_google_home.yaml` template package; the native ERV Fan entity replaces it |
 | 1.8.0 | Native ERV Fan entity (speed zones, presets, power-on behaviour), replacing the `erv_google_home.yaml` template package. Summer band for "Nest in charge": lower speed on hot or humid days |
 | 1.7.1 | `0x0120` is no longer predicted on mode writes (it is not a mode mirror); protocol notes for `0x0220`, `0x0620`, `0x0820` |

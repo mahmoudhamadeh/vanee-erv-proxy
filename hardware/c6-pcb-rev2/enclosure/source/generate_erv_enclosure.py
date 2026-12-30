@@ -12,8 +12,8 @@ Key Customizations from Gerbers:
      or removed anytime without disconnecting any of the 10 terminal wires!
   3. Dual Ø3.20 mm Front LED Viewing Holes + Internal Anti-Bleed Binocular Light-Shroud Tubes
      centered at exact Gerber coordinates:
-       - D3 (PWR):    (X = 47.77 mm, Y = 55.50 mm)
-       - D4 (BYPASS): (X = 47.77 mm, Y = 50.00 mm)
+       - D3 (PWR):    (X = 47.37 mm, Y = 56.70 mm)
+       - D4 (BYPASS): (X = 47.37 mm, Y = 51.30 mm)
 """
 
 from __future__ import annotations
@@ -90,11 +90,11 @@ class ErvEnclosureParams:
     tongue_xy_gap: float = 0.15    # Per-side slip clearance for effortless Cover removal
 
     # Dual Status LED Viewing Holes & Internal Anti-Bleed Light Shrouds (Exact Gerber Centers)
-    led_x: float = 47.77
-    led_pwr_y: float = 55.50       # D3 (PWR)
-    led_byp_y: float = 50.00       # D4 (BYPASS)
+    led_x: float = 47.37
+    led_pwr_y: float = 56.70       # D3 (PWR)
+    led_byp_y: float = 51.30       # D4 (BYPASS)
     led_hole_dia: float = 3.20     # Front viewing bore
-    led_shroud_od: float = 6.20    # 1.50 mm opaque wall blocks all light bleed between D3 & D4
+    led_shroud_od: float = 5.20    # 1.00 mm opaque wall; clears the standing resistors R16 and R17
     led_shroud_z_bot: float = 7.60 # Hovers +6.00 mm above F.Cu right around Ø3mm THT LED domes
 
     # Proven V2 PLA+ Screw Stem & Sunk Counterbore Specs (Verified by user test coupon!)
@@ -141,9 +141,9 @@ def build_reference_erv_pcba(p: ErvEnclosureParams) -> Part:
 
     # 2. Screw Terminal Blocks J1 (4P), J2 (4P), J3 (2P) — 3.50 mm pitch, ~9.2 mm tall, wire mouths -Y
     terminals = [
-        (8.45, 23.05, 0.90, 8.50, 9.20),   # J1: 12V GND A B
-        (24.45, 39.05, 0.90, 8.50, 9.20),  # J2: 12V GND A B
-        (48.45, 56.05, 0.90, 8.50, 9.20),  # J3: ~ J3 ~
+        (7.95, 22.55, 0.90, 8.50, 9.20),   # J1: 12V GND A B
+        (23.25, 37.85, 0.90, 8.50, 9.20),  # J2: 12V GND A B
+        (49.45, 57.05, 0.90, 8.50, 9.20),  # J3: ~ J3 ~
     ]
     for x0, x1, y0, y1, h in terminals:
         parts.append(Pos(0.5 * (x0 + x1), 0.5 * (y0 + y1), p.pcb_t + 0.5 * h) * Box(x1 - x0, y1 - y0, h))
@@ -161,22 +161,30 @@ def build_reference_erv_pcba(p: ErvEnclosureParams) -> Part:
     parts.append(Pos(32.5, 52.9, p.pcb_t + 3.5) * Box(17.8, 23.2, 7.0))
     parts.append(Pos(32.5, 53.0, -0.90) * Box(16.5, 19.0, 1.80))
 
-    # 5. U2 (12V->5V DC-DC converter, X=1.2..13.2, Y=41.2..50.2, ~10.5 mm tall)
-    parts.append(Pos(7.2, 45.7, p.pcb_t + 5.25) * Box(12.0, 9.0, 10.5))
+    # 5. U2 (12V->5V DC-DC converter, X=1.2..13.2, Y=39.0..48.0, ~10.5 mm tall)
+    parts.append(Pos(7.1, 43.5, p.pcb_t + 5.25) * Box(12.0, 9.0, 10.5))
 
-    # 6. Relays K3, K1, K2 (Y=10.4..20.8, ~10.5 mm tall) + U3, U4, U5 DIP-8 optos/transceivers (~5.0 mm)
-    for kx in (16.2, 28.2, 40.2):
-        parts.append(Pos(kx, 15.6, p.pcb_t + 5.25) * Box(10.6, 10.4, 10.5))
-    parts.append(Pos(12.2, 33.3, p.pcb_t + 2.5) * Box(10.4, 10.6, 5.0))  # U3
-    parts.append(Pos(51.3, 32.8, p.pcb_t + 2.5) * Box(10.4, 10.6, 5.0))  # U4
-    parts.append(Pos(56.2, 15.5, p.pcb_t + 2.5) * Box(10.4, 8.2, 5.0))   # U5
+    # 6. Relays K3, K1, K2 (Y=10.3..20.7, ~10.5 mm with sockets) + U3, U4, U5 DIP-8 optos/transceivers (~5.0 mm)
+    for kx in (14.3, 26.0, 37.7):
+        parts.append(Pos(kx, 15.5, p.pcb_t + 5.25) * Box(10.6, 10.4, 10.5))
+    parts.append(Pos(11.8, 33.8, p.pcb_t + 2.5) * Box(10.4, 10.6, 5.0))  # U3
+    parts.append(Pos(52.6, 34.3, p.pcb_t + 2.5) * Box(10.4, 10.6, 5.0))  # U4
+    parts.append(Pos(56.8, 20.1, p.pcb_t + 2.5) * Box(8.2, 10.4, 5.0))   # U5
 
-    # 7. Electrolytic Caps C1 (4.5, 54.5) & C2 (16.0, 45.0) (~11.0 mm tall) + F1 + Jumpers JP1/JP2 (~8.5 mm)
-    parts.append(Pos(4.5, 54.5, p.pcb_t) * Cylinder(3.15, 11.0, align=(Align.CENTER, Align.CENTER, Align.MIN)))
-    parts.append(Pos(16.0, 45.0, p.pcb_t) * Cylinder(3.15, 9.0, align=(Align.CENTER, Align.CENTER, Align.MIN)))
-    parts.append(Pos(12.0, 55.5, p.pcb_t + 3.5) * Box(7.8, 5.2, 7.0))    # F1
-    parts.append(Pos(6.5, 24.2, p.pcb_t + 4.25) * Box(3.0, 5.5, 8.5))    # JP1
-    parts.append(Pos(63.3, 30.2, p.pcb_t + 4.25) * Box(3.0, 5.5, 8.5))   # JP2
+    # 7. Electrolytic Caps C1 (5.0, 54.9), C2 (16.1, 49.3) & C7 (24.1, 34.1) (~11.0 mm tall) + F1 + Jumpers JP1/JP2 (~8.5 mm)
+    parts.append(Pos(5.0, 54.9, p.pcb_t) * Cylinder(3.15, 11.0, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+    parts.append(Pos(24.1, 34.1, p.pcb_t) * Cylinder(2.5, 11.0, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+    parts.append(Pos(16.1, 49.3, p.pcb_t) * Cylinder(3.15, 9.0, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+    parts.append(Pos(12.6, 59.5, p.pcb_t + 3.5) * Box(7.8, 5.2, 7.0))    # F1
+    parts.append(Pos(6.3, 24.4, p.pcb_t + 4.25) * Box(3.0, 5.5, 8.5))    # JP1
+    parts.append(Pos(63.3, 31.9, p.pcb_t + 4.25) * Box(3.0, 5.5, 8.5))   # JP2
+    parts.append(Pos(63.1, 49.35, p.pcb_t + 4.25) * Box(2.54, 15.3, 8.5))  # J4 (optional header)
+
+    # 8. Standing axial parts, body plus the lead loop on top: resistors next to the LEDs, surge clamps
+    for rx, ry in ((51.50, 56.70), (51.50, 51.30), (57.30, 51.90), (57.30, 45.90)):
+        parts.append(Pos(rx, ry, p.pcb_t) * Cylinder(1.25, 9.0, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+    for dx, dy in ((20.00, 61.64), (2.60, 14.36), (6.90, 14.36), (42.64, 8.10), (42.64, 3.90), (63.30, 14.38)):
+        parts.append(Pos(dx, dy, p.pcb_t) * Cylinder(1.80, 11.0, align=(Align.CENTER, Align.CENTER, Align.MIN)))
 
     pcba = parts[0]
     for sub in parts[1:]:
@@ -353,13 +361,13 @@ def build_front_cover(p: ErvEnclosureParams) -> Part:
         cover = cover - pilot_funnel - pilot_shaft - pilot_tip
 
     # 6. Dual Internal Anti-Bleed Binocular Light-Shroud Tubes + Ø3.20 mm Front LED Viewing Holes
-    #    D3 (PWR) at (47.77, 55.50) and D4 (BYPASS) at (47.77, 50.00)
+    #    D3 (PWR) at (47.37, 56.70) and D4 (BYPASS) at (47.37, 51.30)
     shroud_h = (p.z_ceiling + 0.20) - p.led_shroud_z_bot
     for ly in (p.led_pwr_y, p.led_byp_y):
         shroud_cyl = Pos(p.led_x, ly, p.led_shroud_z_bot) * Cylinder(
             p.led_shroud_od / 2.0, shroud_h, align=(Align.CENTER, Align.CENTER, Align.MIN)
         )
-        # Ceiling root reinforcement cone (Ø7.8 -> Ø6.2 over top 1.2 mm)
+        # Ceiling root reinforcement cone (Ø6.8 -> Ø5.2 over top 1.2 mm)
         shroud_root = Pos(p.led_x, ly, p.z_ceiling - 1.20) * Cone(
             p.led_shroud_od / 2.0, (p.led_shroud_od + 1.60) / 2.0, 1.25,
             align=(Align.CENTER, Align.CENTER, Align.MIN)

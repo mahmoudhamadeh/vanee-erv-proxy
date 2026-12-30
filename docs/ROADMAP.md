@@ -50,5 +50,5 @@ Planned improvements, grouped by what they touch.
 - [ ] Inline fuse on the proxy's 12 V branch
 - [ ] Document relay-board driver and flyback, and transceiver termination settings
 - [ ] Custom PCB: build, bench-test against the PC emulator, then trial on the ERV
-- [ ] Custom PCB, next revision: TVS protection on both buses and the Nest input
+- [x] Custom PCB: TVS protection on both buses and the Nest input
 - [ ] Enclosure: wall-mount screw holes or keyholes in the base so the cover can be opened in place

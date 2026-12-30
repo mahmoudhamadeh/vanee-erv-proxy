@@ -256,8 +256,7 @@ None of the used pins is an ESP32-C6 strapping pin (GPIO8, 9, 15).
 - BYP_OFF on GPIO0 and BUS_EN on GPIO23, switched 15 ms apart; Nest input on GPIO1 (no GPIO39 local ground any more).
 - GPIO3 and GPIO14 held low from boot to power the RF switch and select the ceramic antenna.
 
-The board designer validated the YAML with `esphome config` on ESPHome 2026.10.2; a full compile has not
-been done yet.
+CI compiles this YAML with ESPHome 2026.11.2 on every push. It matches board rev 2.3 only.
 
 ### Bring-up
 
@@ -329,8 +328,9 @@ Checked against the KiCad layout (enclosure X = KiCad X - 99.5, enclosure Y = 11
 | Feature | Board (KiCad) | Enclosure | Result |
 | --- | --- | --- | --- |
 | Mounting holes | H1-H4 on a 58 mm square at (103.5 / 161.5, 52.5 / 110.5) | Stems at (4 / 62, 4 / 62) | Match |
-| D3 PWR LED centre | (147.27, 59.0) (pad 1 + 1.27 mm) | (47.77, 55.50) | Match |
-| D4 BYPASS LED centre | (147.27, 64.5) | (47.77, 50.00) | Match |
-| J1-J3 wire mouths | Pins at X 110-120.5, 126-136.5, 150-153.5; wires exit toward +Y (board bottom edge) | Slot X 7.80-56.80 on -Y | Match; about 0.5 mm spare past J3's right end |
-| C1 near the H1 stem | C1 body centre (104, 60), 5 mm diameter | Stem flare 8.4 mm at the ceiling | About 1 mm clear |
+| D3 PWR LED centre | (146.87, 57.8) | (47.37, 56.70) | Match |
+| D4 BYPASS LED centre | (146.87, 63.2) | (47.37, 51.30) | Match |
+| R16 and R17 (standing, next to the LEDs) | Body centres 4.1 mm from the LED centres | LED shrouds 5.2 mm outside diameter | About 0.3 mm clear; keep these two upright |
+| J1-J3 wire mouths | Pins at X 109.5-120, 124.8-135.3, 151-154.5; wires exit toward +Y (board bottom edge) | Slot X 7.80-56.80 on -Y | Match; J3's right wire is close to the slot end |
+| C1 near the H1 stem | C1 body centre (104.5, 59.6), 5 mm diameter | Stem flare 8.4 mm at the ceiling | About 1 mm clear |
 | Tallest parts | 11-12 mm above the board | 14 mm inside height above the board | 2 mm spare |
