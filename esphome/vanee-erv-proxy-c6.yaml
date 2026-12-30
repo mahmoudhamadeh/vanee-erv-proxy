@@ -1,8 +1,10 @@
-# Custom PCB rev 2.0: Seeed XIAO ESP32-C6 (ceramic antenna), two MAX3485 transceivers, PhotoMOS fail-safe link.
+# Custom PCB rev 2.3: Seeed XIAO ESP32-C6 (ceramic antenna), two MAX3483E transceivers, PhotoMOS fail-safe link.
+# Only for rev 2.3: it has separate drives for the bypass and for the transceiver connection.
 # Pin map (XIAO pin -> GPIO):  D10 GPIO18 TX_A | D9 GPIO20 RX_A | D8 GPIO19 DE_A  (Bus A, ERV)
 #                              D4 GPIO22 TX_B  | D2 GPIO2 RX_B  | D3 GPIO21 DE_B  (Bus B, screen)
-#                              D0 GPIO0 LINK (PhotoMOS LEDs + BYPASS LED) | D1 GPIO1 NEST_IN (opto, low = call)
-#                              D5/D6/D7 unused (next to the antenna). GPIO3/GPIO14 = on-module RF switch.
+#                              D0 GPIO0 BYP_OFF (opens the K1 bypass) | D5 GPIO23 BUS_EN (closes K2/K3, BYPASS LED off)
+#                              D1 GPIO1 NEST_IN (opto, low = call)
+#                              D6/D7 unused (next to the antenna). GPIO3/GPIO14 = on-module RF switch.
 substitutions:
   # Home Assistant weather entity with "temperature" and "dew_point" attributes, for the summer band.
   weather_entity: weather.home
@@ -114,7 +116,7 @@ external_components:
       path: my_components
 
 uart:
-  # Bus A: real VanEE ERV (U3 MAX3485). DE/RE is driven by the UART's RTS line
+  # Bus A: real VanEE ERV (U3 MAX3483E). DE/RE is driven by the UART's RTS line
   # (ESP-IDF RS-485 half-duplex mode): high only while a frame is going out.
   # The receiver is off while we transmit, so RX is pulled up to stay idle.
   - id: bus_a_erv
@@ -128,7 +130,7 @@ uart:
     baud_rate: 38400
     rx_buffer_size: 2048
 
-  # Bus B: VTTOUCHW wall screen (U4 MAX3485)
+  # Bus B: VTTOUCHW wall screen (U4 MAX3483E)
   - id: bus_b_wall
     tx_pin: GPIO22
     rx_pin:
@@ -479,11 +481,15 @@ text_sensor:
       return v;
 
 output:
-  # PhotoMOS LEDs via Q1. HIGH = K1 (Form B) open, K2/K3 (Form A) closed = proxy in the path.
-  # LOW / no power / no firmware = NC contacts = screen wired straight to the ERV.
+  # Two PhotoMOS drives. Both LOW / no power / no firmware = K1 (normally closed) wires the screen
+  # straight to the ERV. Only the link_up / link_down scripts below may switch these: the bypass has
+  # to be open before the transceivers are connected, and the other way round when leaving.
   - platform: gpio
-    id: proxy_relays
+    id: byp_off            # Q1 -> K1: HIGH opens the direct screen <-> ERV path
     pin: GPIO0
+  - platform: gpio
+    id: bus_en             # Q3 -> K2/K3: HIGH connects both transceivers (and turns the BYPASS LED off)
+    pin: GPIO23
 
 switch:
   # XIAO ESP32-C6 RF switch (FM8625H): GPIO3 LOW powers it, GPIO14 LOW selects the on-board ceramic antenna.
@@ -528,7 +534,9 @@ script:
     mode: single
     then:
       - lambda: 'id(erv_proxy).quiesce_for_disconnect(150);'
-      - output.turn_off: proxy_relays
+      - output.turn_off: bus_en
+      - lambda: 'delay(15);'          # K2/K3 open (1 ms max) before K1 closes again
+      - output.turn_off: byp_off
       - lambda: 'id(erv_proxy).set_link_active(false);'
 
   # link_up: relays on, then restart both buses. The screen is only served once Bus A has re-read
@@ -536,7 +544,9 @@ script:
   - id: link_up
     mode: single
     then:
-      - output.turn_on: proxy_relays
+      - output.turn_on: byp_off
+      - lambda: 'delay(15);'          # K1 opens (10 ms max) before K2/K3 close
+      - output.turn_on: bus_en
       - lambda: 'id(erv_proxy).set_link_active(true);'
 
   # An update that failed or was aborted: back in the path unless the bypass switch is on.

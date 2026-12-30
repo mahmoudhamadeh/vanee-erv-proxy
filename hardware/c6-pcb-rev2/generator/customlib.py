@@ -12,9 +12,9 @@ def _props(ref, value, fp, desc, ds="~", ref_y=8.89, val_y=-8.89):
             f'    (property "Datasheet" "{ds}" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n'
             f'    (property "ki_description" "{desc}" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))\n')
 
-def aqw(name, form_b):
+def aqw(name, form_b, desc=None):
     """2-channel PhotoMOS, DIP-8. LED1 = pins 1(+)/2(-), LED2 = 3(+)/4(-); outputs 8-7 and 6-5."""
-    desc = ("PhotoMOS 2 Form B (normally closed), 400 V 100 mA, DIP-8" if form_b
+    desc = desc or ("PhotoMOS 2 Form B (normally closed), 400 V 100 mA, DIP-8" if form_b
             else "PhotoMOS 2 Form A (normally open), 400 V 100 mA, DIP-8")
     s = f'  (symbol "{name}" (pin_names (offset 0.254)) (in_bom yes) (on_board yes)\n'
     s += _props("K", name, "Package_DIP:DIP-8_W7.62mm_LongPads", desc,
@@ -80,7 +80,8 @@ def xiao():
 
 def symbol_lib():
     return ('(kicad_symbol_lib (version 20220914) (generator erv_proxy_gen)\n'
-            + aqw("AQW214", False) + aqw("AQW414", True) + xiao() + ')\n')
+            + aqw("AQW212EH", False, "PhotoMOS 2 Form A (normally open), 60 V 500 mA, DIP-8")
+            + aqw("AQW414", True, "Bypass: AQW414 (2 Form B, DIP-8) or two AQY412EH (1 Form B, DIP-4) side by side on the same pads") + xiao() + ')\n')
 
 def xiao_footprint():
     """XIAO ESP32-C6 soldered straight to the board on its two supplied 1x7 male headers (2.54 mm pitch,
@@ -111,6 +112,7 @@ def xiao_footprint():
         lab = nm.split("/")[0]
         tx = x + (2.2 if side == "L" else -2.2)
         lines.append(f'  (fp_text user "{lab}" (at {tx:.2f} {y:.2f}) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.1))))')
+    lines.append('  (model "${KIPRJMOD}/erv_proxy.pretty/XIAO_ESP32C6.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
     lines.append(')')
     return '\n'.join(lines) + '\n'
 

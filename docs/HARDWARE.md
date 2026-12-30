@@ -143,82 +143,92 @@ Omron relay of the main build. It is meant for a permanent, tidy installation in
 **Status: experimental.** Designed, but not yet built or tested on an ERV. Use the main hardware for a
 validated installation.
 
-Design files: [`hardware/c6-pcb-rev2/`](../hardware/c6-pcb-rev2) (KiCad 7 project, Gerbers for PCBWay,
+Design files: [`hardware/c6-pcb-rev2/`](../hardware/c6-pcb-rev2) (rev 2.3: KiCad 7 project, Gerbers for PCBWay,
 Digi-Key Canada BOM, schematic and assembly PDFs, the Python generator). Device YAML:
 [`esphome/vanee-erv-proxy-c6.yaml`](../esphome/vanee-erv-proxy-c6.yaml). Build and assembly details:
 [`hardware/c6-pcb-rev2/README.md`](../hardware/c6-pcb-rev2/README.md).
 
-![PCB top and bottom copper](../hardware/c6-pcb-rev2/pcb_preview.png)
+![3D view of the board](../hardware/c6-pcb-rev2/pcb_3d_top.jpg)
 
 ### How it differs from the main build
 
 | Function | Main build (M5Stack) | Custom PCB |
 | --- | --- | --- |
 | MCU | AtomS3 Lite, ESP32-S3 dual core, chip antenna | Seeed XIAO ESP32-C6, single core RISC-V, on-board ceramic antenna (u.FL also on the module) |
-| Bus A / Bus B transceivers | Tail485 + Unit RS485, auto-direction | 2 × MAX3485 (3.3 V), DE/RE driven by UART RTS (ESP-IDF RS-485 half-duplex) |
-| Fail-safe bypass | D-229 4-channel electromechanical relay board | PhotoMOS: K1 AQW414 (2 Form B, closed when unpowered) joins screen and ERV; K2/K3 AQW214 (2 Form A) connect the transceivers |
-| Relay driver | GPIO7 straight to the relay board inputs | Q1 2N3904 low-side switch, ~8 mA per PhotoMOS LED string from 12 V, 4.7 k pull-down holds it off at reset |
-| Nest AQ+ input | Omron G7L power relay at the furnace, dry contact to GPIO38/39 | 24 VAC straight to the board: H11AA1 AC optocoupler, 3.3 k ½ W series, 1 k shunt, 10 k + 1 µF hold through zero crossings |
-| Power | ERV 12 V → Tail485 converter, no fuse | ERV 12 V → 0.5 A polyfuse → 1N5819 reverse protection → RECOM R-78E 5 V → 1N5817 → XIAO 5 V |
-| Bus bias / termination | Module defaults | 680 Ω bias per bus on the transceiver side; 120 Ω termination per bus by jumper (JP1, JP2), open by default |
+| Bus A / Bus B transceivers | Tail485 + Unit RS485, auto-direction | 2 × MAX3483E (3.3 V, ±15 kV ESD, slew-limited), DE/RE driven by UART RTS (ESP-IDF RS-485 half-duplex) |
+| Fail-safe bypass | D-229 4-channel electromechanical relay board | PhotoMOS: K1 (two AQY412EH or one AQW414, closed when unpowered) joins screen and ERV; K2/K3 AQW212EH (normally open) connect the transceivers |
+| Relay driver | GPIO7 straight to the relay board inputs | Two 2N3904 drives, about 9 mA per LED string from 12 V: Q1 opens the bypass, Q3 connects the transceivers. Pull-downs hold both off at reset |
+| Nest AQ+ input | Omron G7L power relay at the furnace, dry contact to GPIO38/39 | 24 VAC straight to the board: H11AA1 AC optocoupler, 3.3 k 1 W flameproof series resistor, 1 k shunt, P6KE56CA surge clamp, at least 5.2 mm from the low-voltage side |
+| Power | ERV 12 V → Tail485 converter, no fuse | ERV 12 V → 0.5 A polyfuse → 1N5819 reverse protection → RECOM R-78E 5 V → 1N5819 → XIAO 5 V, with a P6KE18A surge clamp after the fuse |
+| Bus bias / termination | Module defaults | 470 Ω bias per bus on the transceiver side; 120 Ω termination per bus by jumper (JP1, JP2), open by default |
+| Surge protection | None | SA12CA clamp on each bus wire, P6KE18A on 12 V, P6KE56CA on the Nest input |
 | Indicators | None | PWR (green) and BYPASS (yellow) LEDs |
 | Wiring | Wago blocks and jumpers | Screw terminals: J1 ERV (12V GND A B), J2 SCREEN (12V GND A B), J3 NEST 24VAC |
-| Size | Several modules plus relay board | 65 × 64.2 mm, 2 layers, 48 through-hole parts |
+| Size | Several modules plus relay board | 65 × 64.2 mm, 2 layers, 63 footprints, all through-hole |
 
 The 12 V and GND to the wall screen pass straight from J1 to J2 and are never switched or fused, so the
 screen keeps power whatever the board does.
 
 ### Bill of materials
 
-Digi-Key Canada part numbers; the same list as [`BOM_digikey_ca.csv`](../hardware/c6-pcb-rev2/BOM_digikey_ca.csv). All parts are through-hole.
+Digi-Key Canada part numbers; the same list as [`BOM_digikey_ca.csv`](../hardware/c6-pcb-rev2/BOM_digikey_ca.csv). All parts are through-hole. K1 takes option A **or** option B, not both.
 
 | Qty | Ref | Part | Manufacturer / MPN | Digi-Key (CA) | Note |
 | --- | --- | --- | --- | --- | --- |
-| 1 | U1 | Seeed Studio XIAO ESP32-C6 (ceramic antenna), 2 x 1x7 male headers in the box | Seeed Technology 113991254 | 1597-113991254-ND | Or 102010636 (headers already soldered), 1597-102010636-ND, CAD 9.83. Solder the XIAO straight to the board on its male headers |
-| 1 | U2 | DC/DC 5 V 1 A, SIP-3, 8-28 V in | RECOM R-78E5.0-1.0 | 945-2201-ND |  |
-| 2 | U3 U4 | RS-485 transceiver 3.3 V, PDIP-8 | Analog Devices/Maxim MAX3485CPA+ | MAX3485CPA+-ND |  |
-| 1 | U5 | AC-input optocoupler, DIP-6 | Vishay H11AA1 | 751-1276-5-ND |  |
-| 1 | K1 | PhotoMOS 2 Form B (normally closed), DIP-8 | Panasonic AQW414 | 255-1161-5-ND |  |
-| 2 | K2 K3 | PhotoMOS 2 Form A (normally open), DIP-8 | Panasonic AQW214 | 255-1158-5-ND |  |
-| 2 | Q1 Q2 | NPN 40 V 200 mA, TO-92 | onsemi 2N3904BU | 2N3904FS-ND | Q1 drives the PhotoMOS LEDs, Q2 the BYPASS LED |
+| 1 | U1 | Seeed Studio XIAO ESP32-C6 (ceramic antenna), 2 x 1x7 male headers in the box | Seeed Technology 113991254 | 1597-113991254-ND | Or 102010636 (headers pre-soldered), 1597-102010636-ND, CAD 9.83. Solder the XIAO straight to the board on its 2.54 mm male headers |
+| 1 | U2 | DC/DC 5 V 1 A, SIP-3, 8-28 V in | RECOM R-78E5.0-1.0 | 945-2201-ND | Pin-compatible 1 A switching drop-in |
+| 2 | U3 U4 | RS-485 transceiver 3.3 V, +/-15 kV ESD, 250 kbps slew-limited, PDIP-8 | Analog Devices/Maxim MAX3483ECPA+ | MAX3483ECPA+-ND | MAX3485CPA+ (MAX3485CPA+-ND, CAD 13.38) also fits, without the extra ESD protection |
+| 1 | U5 | AC-input optocoupler, 5300 Vrms isolation, DIP-6 | Vishay H11AA1 | 751-1276-5-ND | Straddles >=5.2 mm 24 VAC isolation trench |
+| 2 | K1 (option A) | PhotoMOS 1 Form B (normally closed), 60 V 550 mA, 2.5 Ohm max, DIP-4 | Panasonic AQY412EH | AQY412EH-ND | Preferred, low resistance. Two chips side by side in K1. Pin 1 of each chip at a white dot. Check stock before ordering |
+| 1 | K1 (option B) | PhotoMOS 2 Form B (normally closed), 400 V 100 mA, DIP-8 | Panasonic AQW414 | 255-1161-5-ND | Use INSTEAD of option A if AQY412EH is out of stock. Never fit AQW612EH in this board |
+| 2 | K2 K3 | PhotoMOS 2 Form A (normally open), 60 V 500 mA, 2.5 Ohm max, DIP-8 | Panasonic AQW212EH | AQW212EH-ND | Connect the two transceivers when BUS_EN is high |
+| 3 | Q1 Q2 Q3 | NPN 40 V 200 mA, TO-92 (1=E, 2=B, 3=C) | onsemi 2N3904BU | 2N3904FS-ND | Q1 (BYP_OFF) opens the K1 bypass; Q3 (BUS_EN) closes K2/K3; Q2 (BUS_EN) turns the BYPASS LED off |
 | 1 | D3 | LED 3 mm green, diffused (PWR) | Kingbright WP710A10GD | 754-1603-ND |  |
 | 1 | D4 | LED 3 mm yellow, diffused (BYPASS) | Kingbright WP710A10YD | 754-1602-ND | Any 3 mm amber/yellow/red LED works |
-| 1 | F1 | PTC resettable fuse 0.5 A hold, 60 V, radial | Bourns MF-R050 | MF-R050-ND |  |
-| 1 | D1 | Schottky 40 V 1 A, DO-41 (stand up, band = K) | onsemi 1N5819RLG | 1N5819RLGOSCT-ND |  |
-| 1 | D2 | Schottky 20 V 1 A, DO-41 (stand up, band = K) | onsemi 1N5817RLG |  | Search the MPN on digikey.ca |
-| 2 | C1 C2 | 22 uF 35 V electrolytic, 5 x 11 mm, 2.0 mm pitch | Panasonic EEU-FC1V220 | P11230-ND |  |
-| 2 | C3 C4 | 100 nF 50 V X7R ceramic, 2.54 mm | KEMET C315C104K5R5TA |  | Search the MPN on digikey.ca |
-| 1 | C5 | 1 uF 50 V X7R ceramic, 2.54 mm | KEMET C320C105K5R5TA | 399-C320C105K5R5TA-ND |  |
-| 3 | R1 R2 R18 | 4.7 k 1/4 W 5% carbon film | Stackpole CF14JT4K70 | CF14JT4K70CT-ND |  |
-| 3 | R3 R4 R14 | 1 k 1/4 W | Stackpole CF14JT1K00 | CF14JT1K00CT-ND |  |
-| 4 | R5 R6 R15 R19 | 10 k 1/4 W | Stackpole CF14JT10K0 | CF14JT10K0CT-ND |  |
-| 5 | R7 R8 R9 R10 R16 | 680 R 1/4 W | Stackpole CF14JT680R | CF14JT680RCT-ND |  |
-| 1 | R17 | 1.5 k 1/4 W | Stackpole CF14JT1K50 | CF14JT1K50CT-ND |  |
-| 2 | R11 R12 | 120 R 1/4 W (termination, only used with a jumper) | Stackpole CF14JT120R | CF14JT120RCT-ND |  |
-| 1 | R13 | 3.3 k 1/2 W | Stackpole CF12JT3K30 | CF12JT3K30CT-ND |  |
-| 2 | J1 J2 | Screw terminal 4-pos 3.5 mm, side entry | Phoenix Contact 1984633 | 277-1860-ND |  |
-| 1 | J3 | Screw terminal 2-pos 3.5 mm, side entry | Phoenix Contact 1984617 |  | Search the MPN on digikey.ca |
-| 1 | JP1 JP2 | Break-away male header (cut 2 x 2 pins) | Sullins PRPC040SAAN-RC | S1011EC-40-ND |  |
-| 2 | JP1 JP2 | Jumper shunt 2.54 mm (only if termination is needed) | Sullins SPC02SYAN | S9001-ND | Optional |
-| 6 | U3 U4 U5 K1 K2 K3 | Optional DIP sockets: 5 x 8-pin, 1 x 6-pin | Mill-Max / On Shore  |  | Optional - nothing sits under the XIAO any more, so all six can be socketed |
-| 4 | H1-H4 | M3 screws, about 8 mm, into the wall-base standoffs |   |  | The standoff holes are 2.65 mm: use thread-forming screws for plastic (or M2.5) |
+| 1 | F1 | PTC resettable fuse 0.5 A hold, 60 V, radial 5.0 mm | Bourns MF-R050 | MF-R050-ND | Trips on overcurrent or D5 overvoltage/reverse crowbar |
+| 2 | D1 D2 | Schottky 40 V 1 A, DO-41 (vertical: body on circle, band UP -> K) | onsemi 1N5819RLG | 1N5819RLGOSCT-ND | Unified BOM (replaced 1N5817 on D2): D1 reverse-blocks 12 V; D2 blocks USB-C 5 V backfeed into U2 |
+| 1 | D5 | TVS unidirectional 15.3 Vwm (25.2 Vc), 600 W, DO-15 (vertical: band UP -> K) | Littelfuse P6KE18A | P6KE18ALFCT-ND | 12 V surge clamp. Sacrificial if 24 VAC is wired to J1/J2 by mistake |
+| 4 | D6 D7 D8 D9 | TVS bidirectional 12.0 Vwm (19.9 Vc), 500 W, DO-15 (vertical, non-polar) | Littelfuse SA12CA | SA12CALFCT-ND | Surge clamps on ERV_A, ERV_B, SCR_A, SCR_B. Limit big surges; not full protection for U3/U4 |
+| 1 | D10 | TVS bidirectional 47.8 Vwm (77.0 Vc), 600 W, DO-15 (vertical, non-polar) | Littelfuse P6KE56CA | F11481CT-ND | Clamps 24 VAC furnace contactor/relay flyback spikes across J3 (5.08 mm pin pitch) |
+| 2 | C1 C2 | 22 uF 35 V low-ESR electrolytic, 5 x 11 mm, 2.0 mm pitch | Panasonic EEU-FC1V220 | P11230-ND | Bulk decoupling on +12 V (U2:1) and +5 V (U2:3) |
+| 1 | C7 | 47 uF 25 V low-ESR electrolytic, 5 x 11 mm, 2.0 mm pitch | Panasonic EEU-FC1E470 | P10267-ND | Local Wi-Fi TX burst bulk storage on 5V_XIAO after D2 (right beside U1:8/9) |
+| 5 | C3 C4 C6 C8 C9 | 100 nF 50 V X7R ceramic, 2.54 mm radial | KEMET C315C104K5R5TA | 399-C315C104K5R5TA-ND | HF bypass on U3 (C3), U4 (C4), +5 V (C6), +12 V (C8), and 5V_XIAO (C9) |
+| 1 | C5 | 1 uF 50 V X7R ceramic, 2.54 mm radial | KEMET C320C105K5R5TA | 399-C320C105K5R5TA-ND | Filters 120 Hz zero-crossing pulses on NEST_IN (~0.29 V ripple with R15=22 k) |
+| 1 | R18 | 4.7 k 1/4 W 5% axial through-hole | Stackpole CF14JT4K70 | CF14JT4K70CT-ND | Base drive resistor for Q2 (BYPASS LED shunt) |
+| 3 | R1 R17 R21 | 1.5 k 1/4 W 5% axial through-hole | Stackpole CF14JT1K50 | CF14JT1K50CT-ND | Strong saturation base drive for Q1/Q3 (forced beta ~8-14) + D4 BYPASS LED |
+| 5 | R3 R4 R14 R16 R20 | 1 k 1/4 W 5% axial through-hole | Stackpole CF14JT1K00 | CF14JT1K00CT-ND | Three matched 2-LED PhotoMOS strings (~8.8 mA each) + U5 LED shunt + D3 PWR LED |
+| 5 | R2 R5 R6 R19 R22 | 10 k 1/4 W 5% axial through-hole | Stackpole CF14JT10K0 | CF14JT10K0CT-ND | Base pull-downs (Q1/Q2/Q3) and RS-485 DE pull-downs (U3/U4) |
+| 1 | R15 | 22 k 1/4 W 5% axial through-hole | Stackpole CF14JT22K0 | CF14JT22K0CT-ND | NEST_IN pull-up (upgraded from 10 k: 2x aged CTR margin on H11AA1, ~0.29 V ripple) |
+| 4 | R7 R8 R9 R10 | 470 R 1/4 W 5% axial through-hole | Stackpole CF14JT470R | CF14JT470RCT-ND | RS-485 fail-safe bias (upgraded from 680 R: keeps >200 mV idle bias even when terminated) |
+| 2 | R11 R12 | 120 R 1/4 W 5% (RS-485 termination, active only with jumper) | Stackpole CF14JT120R | CF14JT120RCT-ND |  |
+| 1 | R13 | 3.3 k 1 W 5% flameproof fusible metal film, axial (6.5 x 2.5 mm) | Vishay BC Components PR01000103301JR500 | BC4724CT-ND | AEC-Q200 flameproof safety resistor (<25% rated load at 28 VAC) |
+| 2 | J1 J2 | Screw terminal 4-pos 3.5 mm, horizontal side entry | Phoenix Contact 1984633 | 277-1860-ND |  |
+| 1 | J3 | Screw terminal 2-pos 3.5 mm, horizontal side entry | Phoenix Contact 1984617 | 277-5825-ND |  |
+| 1 | JP1 JP2 (J4 opt) | Break-away male header 40-pos (cut 2 x 1x2 for JP1/JP2; optional 1x6 for J4 TEST) | Sullins PRPC040SAAN-RC | S1011EC-40-ND | J4 is DNP/unpopulated by default; spare pins from this strip fit J4 if bench header desired |
+| 2 | JP1 JP2 | Jumper shunt 2.54 mm (fit only if 120 R termination is needed) | Sullins SPC02SYAN | S9001-ND | Optional |
+| 6 | U3 U4 U5 K1 K2 K3 | Optional DIP sockets: 5 x DIP-8 (ED3044-5-ND), 1 x DIP-6 (ED3043-5-ND) | On Shore Technology ED08DT / ED06DT | ED3044-5-ND / ED3043-5-ND | Optional. A DIP-8 socket in K1 also takes two DIP-4 chips |
+| 4 | H1-H4 | M3 thread-forming screws for plastic, ~8 mm, into wall-base standoffs |   |  | Standoff holes are 2.65 mm (PCB holes are 3.2 mm clearance) |
 
 ### Fail-safe behaviour
 
 ```mermaid
 flowchart LR
-  ERV[J1 ERV A/B] --- K1{{K1 AQW414<br/>Form B<br/>closed when LED off}} --- SCR[J2 SCREEN A/B]
-  ERV --- K3{{K3 AQW214<br/>Form A}} --- U3[U3 MAX3485<br/>Bus A] --- ESP[XIAO ESP32-C6]
-  SCR --- K2{{K2 AQW214<br/>Form A}} --- U4[U4 MAX3485<br/>Bus B] --- ESP
-  ESP -->|LINK GPIO0| Q1[Q1] -->|LED strings| K1 & K2 & K3
+  ERV[J1 ERV A/B] --- K1{{K1<br/>normally closed}} --- SCR[J2 SCREEN A/B]
+  ERV --- K3{{K3 AQW212EH<br/>normally open}} --- U3[U3 MAX3483E<br/>Bus A] --- ESP[XIAO ESP32-C6]
+  SCR --- K2{{K2 AQW212EH<br/>normally open}} --- U4[U4 MAX3483E<br/>Bus B] --- ESP
+  ESP -->|BYP_OFF GPIO0| Q1[Q1] --> K1
+  ESP -->|BUS_EN GPIO23| Q3[Q3] --> K2 & K3
 ```
 
-| LINK (GPIO0) | K1 | K2, K3 | Result | BYPASS LED |
+| State | BYP_OFF | BUS_EN | Screen is connected to | BYPASS LED |
 | --- | --- | --- | --- | --- |
-| Low, no 12 V, no firmware, booting, OTA, bypass switch on | Closed | Open | Screen wired directly to ERV | On |
-| High (proxy active) | Open | Closed | Screen ↔ U4 ↔ ESP ↔ U3 ↔ ERV | Off |
+| No power, no firmware, booting, OTA, bypass switch on | Low | Low | ERV directly (K1) | On (off without 12 V) |
+| Changeover, 15 ms | High | Low | Nothing | On |
+| Proxy active | High | High | U4, and the ERV to U3 | Off |
 
-The BYPASS LED shows the LINK command, not the contact state, so a failed PhotoMOS would not show on it.
+The bypass always opens before the transceivers connect, and the other way round when leaving, so the two
+buses are never joined through the transceivers. The BYPASS LED shows the BUS_EN command, not the contact
+state.
 
 ### Pin map
 
@@ -226,10 +236,11 @@ The BYPASS LED shows the LINK command, not the contact state, so a failed PhotoM
 | --- | --- | --- |
 | Bus A TX / RX / DE | D10 / D9 / D8 | 18 / 20 / 19 |
 | Bus B TX / RX / DE | D4 / D2 / D3 | 22 / 2 / 21 |
-| LINK (PhotoMOS + BYPASS LED) | D0 | 0 |
+| BYP_OFF (opens the K1 bypass) | D0 | 0 |
+| BUS_EN (connects the transceivers, BYPASS LED off) | D5 | 23 |
 | Nest call (low = call) | D1 | 1 |
 | RF switch power / antenna select | internal | 3 (low = on) / 14 (low = ceramic, high = u.FL) |
-| Unused (next to the antenna) | D5, D6, D7 | 23, 16, 17 |
+| Unused (next to the antenna) | D6, D7 | 16, 17 |
 
 None of the used pins is an ESP32-C6 strapping pin (GPIO8, 9, 15).
 
@@ -240,9 +251,9 @@ None of the used pins is an ESP32-C6 strapping pin (GPIO8, 9, 15).
 - `esp32: variant: esp32c6`, board `esp32-c6-devkitc-1`, 4 MB flash, ESP-IDF.
 - Node name `erv-proxy-c6`. Entity names are unchanged, but Home Assistant sees a new device, so entity
   IDs and history do not carry over automatically.
-- UARTs use `flow_control_pin` for DE and an RX pull-up (the MAX3485 receiver is off while transmitting,
+- UARTs use `flow_control_pin` for DE and an RX pull-up (the MAX3483E receiver is off while transmitting,
   so no TX echoes arrive; `Echo:0` is normal).
-- LINK on GPIO0; Nest input on GPIO1 (no GPIO39 local ground any more).
+- BYP_OFF on GPIO0 and BUS_EN on GPIO23, switched 15 ms apart; Nest input on GPIO1 (no GPIO39 local ground any more).
 - GPIO3 and GPIO14 held low from boot to power the RF switch and select the ceramic antenna.
 
 The board designer validated the YAML with `esphome config` on ESPHome 2026.10.2; a full compile has not
@@ -257,7 +268,7 @@ a bench against the PC emulator in [`tools/`](TOOLS.md) (`erv_emulator.py bench`
 Bus A, and a spare screen or a second emulator on Bus B) for at least a day.
 
 If one bus shows only checksum errors, swap that bus's A and B wires at the terminal. Avoid the
-`inverted: true` workaround on the UART pins: it fixes the data, but the 680 Ω bias network would then
+`inverted: true` workaround on the UART pins: it fixes the data, but the 470 Ω bias network would then
 hold the idle line in the wrong state for the other devices.
 
 ### Enclosure

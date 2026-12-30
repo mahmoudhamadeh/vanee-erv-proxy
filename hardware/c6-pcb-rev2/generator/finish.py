@@ -25,6 +25,30 @@ def text(b, s, x, y, size=1.0, layer=pcbnew.F_SilkS, rot=0, bold=False):
     if layer == pcbnew.B_SilkS: t.SetMirrored(True)
     b.Add(t); return t
 
+def line(b, x1, y1, x2, y2, layer=pcbnew.F_SilkS):
+    s = pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetStart(P(x1, y1)); s.SetEnd(P(x2, y2))
+    s.SetLayer(layer); s.SetWidth(mm(0.15)); b.Add(s)
+def dot(b, x, y):
+    s = pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_CIRCLE); s.SetCenter(P(x, y)); s.SetEnd(P(x + 0.25, y))
+    s.SetLayer(pcbnew.F_SilkS); s.SetWidth(mm(0.15)); s.SetFilled(True); b.Add(s)
+
+def stitch(b, gnd, pitch=5.0):
+    """GND vias wherever both pours are solid around the point (0.8/0.4 mm)."""
+    import math
+    zs = {l: [z for z in b.Zones() if not z.GetIsRuleArea() and z.GetLayer() == l][0] for l in (pcbnew.F_Cu, pcbnew.B_Cu)}
+    crts = [f.GetCourtyard(pcbnew.F_CrtYd).BBox() for f in b.GetFootprints() if not f.GetReference().startswith('H')]
+    pts = []
+    for i in range(int(W * 2)):
+        for j in range(int(H * 2)):
+            x, y = 1.5 + i * 0.5, 1.5 + j * 0.5
+            if any((x - a) ** 2 + (y - c) ** 2 < pitch ** 2 for a, c in pts): continue
+            ring = [P(x + r * math.cos(t * math.pi / 8), y + r * math.sin(t * math.pi / 8)) for r in (0, 0.4, 0.75) for t in range(16)]
+            if any(c.Contains(P(x, y)) for c in crts): continue
+            if all(zs[l].HitTestFilledArea(l, q, 0) for l in zs for q in ring): pts.append((x, y))
+    for x, y in pts:
+        v = pcbnew.PCB_VIA(b); v.SetPosition(P(x, y)); v.SetWidth(mm(0.8)); v.SetDrill(mm(0.4)); v.SetNet(gnd); v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); b.Add(v)
+    print('stitching vias', len(pts))
+
 def bbox_mm(bb): return (pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()))
 def overlap(a, c, m=0.15): return not (a[2] + m <= c[0] or c[2] + m <= a[0] or a[3] + m <= c[1] or c[3] + m <= a[1])
 
@@ -101,24 +125,30 @@ if __name__ == '__main__':
         x1, y1 = pad_xy(ref, 1); n = len(fps[ref].Pads())
         x2, _ = pad_xy(ref, n)
         text(b, s, (x1 + x2) / 2, y1 + 2.6, 1.0, layer=pcbnew.B_SilkS, bold=True)
-    for k, s in enumerate(('ERV PROXY rev 2.0', 'XIAO ESP32-C6', 'holes 58 mm square')):
-        text(b, s, 32.5, 26.0 + k * 1.4, 0.8 if k < 2 else 0.7, layer=pcbnew.B_SilkS)
-    # group names on top
-    text(b, 'ERV', 21.9, 49.0, 0.8, rot=90, bold=True)
-    text(b, 'SCREEN', 46.0, 47.0, 0.8, rot=90, bold=True)
-    text(b, 'NEST', 59.0, 55.3, 0.8, bold=True)
-    text(b, 'PWR', 43.2, 9.0, 0.8, rot=90, bold=True)
-    text(b, 'BYPASS', 43.2, 14.5, 0.7, rot=90, bold=True)
-    text(b, 'BUS A (ERV)', 11.2, 23.9, 0.8, bold=True)
-    text(b, 'BUS B (SCREEN)', 52.5, 38.7, 0.8, bold=True)
-    text(b, 'JP: 120R TERM', 6.0, 44.9, 0.7)
-    text(b, 'POWER 12V>5V', 8.5, 13.2, 0.7)
-    text(b, 'USB-C PLUG CLEARANCE', 32.5, 30.0, 0.8)
-    text(b, 'keep free', 32.5, 31.6, 0.7)
-    text(b, 'NO COPPER: ANTENNA', 32.5, 2.2, 0.7, layer=pcbnew.B_SilkS)
+    for k, s in enumerate(('ERV PROXY rev 2.3', 'XIAO ESP32-C6', 'holes 58 mm square')):
+        text(b, s, 32.5, 27.0 + k * 1.5, 0.8, layer=pcbnew.B_SilkS)
+    text(b, 'NO COPPER: ANTENNA', 32.5, 3.0, 0.8, layer=pcbnew.B_SilkS)
+    text(b, '24VAC AREA', 54.0, 44.0, 0.9, layer=pcbnew.B_SilkS, bold=True)
+    text(b, 'ERV', 5.6, 54.85, 0.8, bold=True); text(b, 'SCREEN', 22.4, 60.0, 0.8, rot=90)
+    text(b, 'PWR', 43.0, 7.8, 0.8, rot=90, bold=True)
+    text(b, 'BYPASS', 43.0, 13.2, 0.8, rot=90, bold=True)
+    text(b, 'USB-C PLUG', 32.5, 29.0, 0.8); text(b, 'KEEP FREE', 32.5, 30.6, 0.8)
+    text(b, '24VAC ONLY', 45.6, 58.0, 0.9, rot=90, bold=True)
+    # K1 takes one DIP-8 or two DIP-4: mark the split and the second chip's pin 1 (hidden under the chips later)
+    text(b, 'AQW414', 25.5, 47.9, 0.7); text(b, 'or 2x AQY412EH', 25.5, 49.6, 0.7)
+    line(b, 25.51, 46.6, 25.51, 47.2); line(b, 25.51, 50.6, 25.51, 51.4)
+    dot(b, 24.24, 47.0); dot(b, 29.32, 47.0)
+    for n, s in enumerate(('GND', '5V', '3V3', 'BYP', 'BUS', 'NST'), 1):
+        x, y = pad_xy('J4', n); text(b, s, x - 2.3, y, 0.7)
+    # 24 VAC boundary on both sides
+    for l in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+        for a in range(0, 21, 3):
+            if l == pcbnew.B_SilkS or a not in (6, 9, 12): line(b, 44.1 + a, 42.1, min(44.1 + a + 2, 64.6), 42.1, l)
+            line(b, 44.1, 42.1 + a, 44.1, min(42.1 + a + 2, 63.8), l)
     for t in list(b.GetDrawings()):
         if isinstance(t, pcbnew.PCB_TEXT) and t.GetLayer() == pcbnew.F_SilkS: blocks.append(bbox_mm(t.GetBoundingBox()))
     place_refs(b, blocks)
     filler = pcbnew.ZONE_FILLER(b); filler.Fill(b.Zones())
+    stitch(b, gnd); filler.Fill(b.Zones())
     pcbnew.SaveBoard(path, b)
-    print('finished')
+    b.BuildConnectivity(); print('finished, unconnected', b.GetConnectivity().GetUnconnectedCount(False))

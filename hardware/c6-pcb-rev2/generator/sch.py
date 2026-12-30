@@ -13,29 +13,26 @@ PN = pin_net()
 G = 2.54
 def g(v): return round(v / G) * G
 PLACE = {
-    # power path
-    "J1": (40, 50), "F1": (85, 48), "D1": (115, 48), "C1": (145, 53), "U2": (180, 48), "C2": (215, 53), "D2": (245, 48),
-    "U1": (330, 60),
-    # switching
-    "J2": (40, 105), "K1": (95, 110), "K2": (160, 110), "K3": (225, 110),
-    "R3": (275, 105), "R4": (295, 105), "Q1": (335, 115), "R1": (365, 110), "R2": (385, 115),
-    # transceivers
-    "U3": (75, 170), "R7": (115, 165), "R8": (130, 165), "R11": (145, 165), "JP1": (170, 165), "C3": (190, 165), "R5": (205, 165),
-    "U4": (255, 170), "R9": (295, 165), "R10": (310, 165), "R12": (325, 165), "JP2": (350, 165), "C4": (370, 165), "R6": (385, 165),
-    # nest
-    "J3": (40, 235), "R13": (85, 233), "R14": (105, 238), "U5": (145, 238), "R15": (185, 233), "C5": (205, 238),
-    # indicators
-    "R16": (60, 268), "D3": (80, 272), "R17": (115, 268), "D4": (135, 272), "Q2": (170, 275), "R18": (200, 268), "R19": (220, 275),
-    # mounting holes
-    "H1": (300, 230), "H2": (315, 230), "H3": (330, 230), "H4": (345, 230),
+    "J1": (35, 50), "F1": (70, 48), "D5": (90, 53), "D1": (112, 48), "C1": (135, 53), "C8": (150, 53), "U2": (180, 48), "C2": (210, 53),
+    "C6": (225, 53), "D2": (245, 48), "C7": (265, 53), "C9": (280, 53), "U1": (335, 60), "J4": (395, 58),
+    "J2": (35, 105), "K1": (85, 110), "K2": (145, 110), "K3": (205, 110),
+    "R3": (245, 105), "R4": (260, 105), "R20": (275, 105), "R1": (300, 105), "R2": (315, 115), "Q1": (335, 115),
+    "R21": (355, 105), "R22": (370, 115), "Q3": (390, 115),
+    "U3": (65, 172), "R7": (105, 167), "R8": (120, 167), "R11": (135, 167), "JP1": (160, 167), "C3": (180, 167), "R5": (195, 167),
+    "U4": (240, 172), "R9": (280, 167), "R10": (295, 167), "R12": (310, 167), "JP2": (335, 167), "C4": (355, 167), "R6": (370, 167),
+    "J3": (35, 235), "D10": (65, 238), "R13": (90, 233), "R14": (110, 238), "U5": (145, 238), "R15": (185, 233), "C5": (205, 238),
+    "D6": (240, 225), "D7": (240, 240), "D8": (270, 225), "D9": (270, 240),
+    "R16": (45, 264), "D3": (70, 266), "R17": (100, 264), "D4": (125, 266), "Q2": (160, 268), "R18": (190, 264), "R19": (210, 268),
+    "H1": (345, 205), "H2": (360, 205), "H3": (375, 205), "H4": (390, 205),
 }
-FLAGS = [("+12V_IN", (240, 225)), ("GND", (255, 225)), ("+12V", (270, 225)), ("5V_XIAO", (285, 225))]
+FLAGS = [("+12V_IN", (300, 225)), ("GND", (315, 225)), ("+12V", (330, 225)), ("5V_XIAO", (300, 240))]
 TEXTS = [
-    ("Power: 12 V tapped from the ERV line (fused, reverse-protected) -> 5 V switcher -> XIAO (3V3 from its regulator)", 25, 25),
-    ("Fail-safe link: K1 Form B joins screen and ERV when unpowered; K2/K3 Form A connect the transceivers only while LINK is high", 25, 87),
-    ("RS-485 transceivers: DE driven by the UART RTS (ESP-IDF RS485 half-duplex). 680R bias, 120R termination by jumper (fit only if needed)", 25, 140),
-    ("Nest ventilation call: 24 VAC from the Nest/furnace -> AC opto. NEST_IN low = call", 25, 215),
-    ("Indicators: PWR = XIAO 3V3 present. BYPASS lit while LINK is low (Q2 shorts it out when the proxy is active)", 25, 255),
+    ("Power: 12 V tapped from the ERV line (fuse, surge clamp, reverse protection) -> 5 V switcher -> XIAO", 25, 25),
+    ("Fail-safe link: K1 (normally closed) joins screen and ERV when unpowered. BYP_OFF opens K1 first, then BUS_EN closes K2/K3 15 ms later", 25, 87),
+    ("RS-485 transceivers: DE driven by the UART RTS. 470R bias, 120R termination by jumper (fit only if needed)", 25, 143),
+    ("Nest call: 24 VAC -> AC opto. NEST_IN low = call", 25, 215),
+    ("RS-485 surge clamps", 230, 215),
+    ("Indicators: PWR = 3V3 present. BYPASS lit while BUS_EN is low", 25, 254),
 ]
 
 symdefs = {}
@@ -129,7 +126,7 @@ def build():
     libs = '\n'.join('    ' + dump(s, 2) for s in symdefs.values())
     today = datetime.date.today().isoformat()
     doc = (f'(kicad_sch (version 20230121) (generator eeschema)\n  (uuid {ROOT})\n  (paper "A3")\n'
-           f'  (title_block (title "VanEE ERV dual-bus proxy - XIAO ESP32-C6") (date "{today}") (rev "2.0")\n'
+           f'  (title_block (title "VanEE ERV dual-bus proxy - XIAO ESP32-C6") (date "{today}") (rev "2.3")\n'
            f'    (comment 1 "All through-hole. Screen (Bus B) <-> ESP <-> ERV (Bus A); PhotoMOS fail-safe bypass")\n'
            f'    (comment 2 "Generated from design.py - schematic and PCB share one netlist"))\n'
            f'  (lib_symbols\n{libs}\n  )\n' + '\n'.join(out_items) +
